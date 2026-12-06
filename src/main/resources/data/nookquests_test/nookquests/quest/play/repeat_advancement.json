@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "An advancement again",
+  "repeat": true,
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "minecraft:story/root"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A furnace too far for an eye",
+  "tasks": [
+    {
+      "type": "look",
+      "block": "minecraft:furnace",
+      "distance": 64
+    }
+  ]
+}

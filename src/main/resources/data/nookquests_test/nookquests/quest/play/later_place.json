@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A dimension made later",
+  "tasks": [
+    {
+      "type": "location",
+      "dimension": "nookquests_test:later"
+    }
+  ]
+}

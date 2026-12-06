@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Requires itself",
+  "requires": [
+    "nookquests_test:first/self"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

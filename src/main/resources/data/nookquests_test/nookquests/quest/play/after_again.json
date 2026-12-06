@@ -1,0 +1,18 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "After the one done again",
+  "requires": [
+    "nookquests_test:play/before_again"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

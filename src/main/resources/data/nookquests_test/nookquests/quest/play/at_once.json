@@ -1,0 +1,16 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Again at once",
+  "repeat": true,
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

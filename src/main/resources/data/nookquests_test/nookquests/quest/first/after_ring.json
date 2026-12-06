@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Behind the ring",
+  "requires": [
+    "nookquests_test:first/ring_a",
+    "nookquests_test:first/log"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

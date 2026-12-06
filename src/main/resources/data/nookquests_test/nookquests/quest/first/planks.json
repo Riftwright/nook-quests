@@ -1,0 +1,21 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Planks",
+  "requires": [
+    "nookquests_test:first/log"
+  ],
+  "tasks": [
+    {
+      "type": "item",
+      "item": "minecraft:oak_planks",
+      "count": 8
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "id": "minecraft:stick",
+      "count": 2
+    }
+  ]
+}

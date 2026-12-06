@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Another mod's flag",
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "nookquests_test:flag/other",
+      "text": "Whatever sets the flag"
+    }
+  ]
+}

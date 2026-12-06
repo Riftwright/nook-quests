@@ -1,0 +1,16 @@
+{
+  "chapter": "nookquests_test:shape",
+  "title": "Two of three",
+  "requires": [
+    "nookquests_test:shape/a",
+    "nookquests_test:shape/b",
+    "nookquests_test:shape/c"
+  ],
+  "requires_count": 2,
+  "shape": "gear",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

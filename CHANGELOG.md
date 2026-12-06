@@ -1,0 +1,113 @@
+# Changelog
+
+## 1.2.0
+
+For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Needs the same version on the server and on the clients: the
+network format changed, and a 1.1.0 client shows no book on a 1.2.0 server. A 1.1.0 world loads as it was.
+
+For pack makers
+- An editor in the book, switched on by the pack (`editor` in `config/nookquests-local.toml`, off until then) and for those who may use commands (an operator; alone, a world with cheats on): make, move, join and remove quests on the map; edit a quest's name,
+  description, look, tasks and rewards, or the whole of it as JSON. Edits are kept apart from the data pack's files
+  (`nookquests/edits/` in the game's folder) and laid over them, so a pack's own files can go on changing.
+- A `command` reward: a command run as the player claims it, shown with an icon and a text of your choice.
+- The book's colors can be set by a resource pack (`assets/nookquests/nookquests/theme.json`), each by name.
+- Repeatable quests: `"repeat"` opens a quest again once it is claimed, at once, after a time, or after days of the game.
+- Rewards to choose from: `"choose_one"`, of which the player picks one on the quest's page.
+- Rules a pack turns on in `config/nookquests-local.toml` (all off until then): time limits (`time_limit`: started from
+  the book, failed when the time runs out), branches (`branch`: take one road and the others close for good),
+  quests found by place (`appears_at`), a `nearby` task (blocks counted around the player: a camp, a base), a `look`
+  task through a spyglass, and notes: those who may edit stick notes on quests as they play, kept as files for
+  whoever keeps the book.
+- Editor helpers (each a setting): the advancements no quest uses, a click making a quest of one; a chapter's
+  rewards added up.
+
+The book
+- Teams: make one under Team in the book and invite friends by name. A quest done by any member is done for all, and
+  each claims their own rewards. Leaving keeps what the team did.
+- With JEI installed, its keys work over an item on a quest's page: R for its recipes, U for its uses.
+- Each player's own extras, all off until switched on in the mod's settings: a search over every chapter; quests
+  followed at the screen's top left; a picture of the moment each quest is done, kept on your computer and shown on
+  its page; an item's tooltip naming the quests that want it; teammates' faces on the quests they are on; a glow on
+  quests nearly done.
+- The team panel says whom the team has invited.
+- A tag of blocks or items that the player's language does not name is called by its first member ("Oak Log and the
+  like"), not by an English name beneath another language.
+- A gear button at the end of the book's top row opens the mod's settings (each player's extras).
+- Teammates are told when one of them starts a quest's clock: it runs for the whole team.
+- A quest that repeats at once waits, in a team, until every member in the game has claimed it.
+- The header's buttons are all drawn in any language, cut short where they must be (the whole words over them); the
+  page's small buttons go one under the other when they do not fit; the chapter list, the search and the notes have
+  scroll bars; Esc steps back from a panel or a page before it closes the book, and Enter presses the page's button.
+- The editor asks before it closes on changes not saved, and before it removes a quest; why an edit or an invite was
+  refused shows on the screen, not only in the chat. Its buttons and the notes' are the book's steel and brass.
+- A toast grows for words longer than the game's toasts hold.
+- Without the pack's resource pack, chapters, groups and quests are named by their ids, not by translation keys.
+
+## 1.1.0
+
+For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Needs the same version on the server and on the clients: the
+network format changed, and a 1.0.0 client shows no book on a 1.1.0 server.
+
+For pack makers
+- A quest can open after some of what it requires: `requires_count` (1 for any one of them).
+- Optional quests (left out of the counts), hidden quests (not shown until they open), five shapes and three sizes
+  for a quest's frame, and groups of chapters under headings in the chapter list.
+- Links: a quest shown on another chapter's map as well (the quest itself, its lines drawn there too), for a main
+  road through the book's chapters.
+- An `items` task: several things carried at the same time. Item tasks (and `submit`) can ask for components too
+  (`components`, `predicates`, as the game's item predicates write them): a potion of one kind, a bound compass.
+- Four new kinds of task: `look` (at a block, in a given state, or a creature), `use` (a right-click on one, with an
+  item in hand and in a place if named), `location` (a dimension, a biome, a structure; `look` and `use` can be held to such a place too) and `submit` (items handed in from the quest's
+  page). `since_open` on an item, statistic or location task counts only what is done after the quest opens.
+  A dimension a mod makes only while the game is played can be named: the quest waits for it, with a line in the log.
+- A quest that requires a quest file kept out by its `neoforge:conditions` now requires what that file required, as
+  it does behind any quest left out. Before, it could open too early.
+- An item task of a tag that no item has leaves its quest out, with a line in the log.
+- Item tasks are checked as soon as you pick up or craft an item, not only once a second.
+- The book is worked out as the server starts and after each `/reload`, so its lines in the log come then, with no
+  player in the world (before, only when the first player joined).
+
+The book
+- A page longer than its room shows a scroll bar, and an arrow at its foot while there is more below.
+- On the narrowest screens (320 GUI pixels wide) a quest's page covers the whole map instead of leaving a sliver of it.
+  The header and the claim button cut their words short to fit.
+- Experience rewards show their amount in green, so it is not read as a stack count.
+- A quest done beside an advancement's toast now shows the book's toast too when the two have different titles, so a
+  quest with a name of its own is not done unseen. With the same title, one toast is still enough.
+- A box ticked just as the server reloads its quests is ignored, rather than ticking whatever task is in that place
+  in the new book.
+- Japanese and Chinese: a pair of dashes stays on one line.
+
+## 1.0.0 (first release)
+
+For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Needs no other mod. The mod carries no quests: a modpack or
+another mod brings them as data files (WRITING_QUESTS.md).
+
+The book
+- Opened with J (the key can be changed) or the button beside the recipe book's on your inventory; the button wears a
+  mark while a reward waits.
+- Chapters on the left; the chosen chapter's map beside them, a plate a quest and lines from each quest to those that
+  require it. Drag the map, zoom it with the wheel.
+- A click on a quest opens its page: what it says, what to do and how far that has got, what it gives, and the button
+  that claims it. One button claims every reward waiting.
+- A quest done is announced where advancements are - unless an advancement of the quest's own shows the game's notice
+  at the same moment (a setting makes it always, or never).
+
+Quests, for those who write them
+- A quest is done when its tasks are, and the quests it requires. Four kinds of task: an advancement earned (any
+  mod's, vanilla's, or one made for the quest with no display), items held (an item or a tag, counted over the whole
+  inventory), a statistic reached (mobs killed, things crafted, chests opened...), a box ticked in the book.
+- Three kinds of reward: items (with components; more than a stack is given as stacks), experience, a loot table
+  rolled as it is claimed.
+- Chapters and quests are files in a data pack, their texts in a resource pack; conditions (`neoforge:conditions`)
+  work as in any data file. A quest whose advancement is not loaded is left out, and what required it requires what
+  it required: a line of quests goes on past the gap.
+- Quests with no place given are laid out as a tree, left to right.
+- What the files hold that nothing reads - a field misspelled - is named in the log as they are read.
+- Operators: `/nookquests reset <players> [quest]`, `/nookquests complete <players> <quest>`.
+
+Servers
+- Each player has their own progress and claims. Needed on the server and on the players' games; a player without it
+  can still join a server that has it (and has no book).
+
+English, 日本語, 简体中文, 繁體中文, 한국어, Español, Русский, Português (Brasil).

@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:tree",
+  "title": "Lower",
+  "requires": [
+    "nookquests_test:tree/root"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

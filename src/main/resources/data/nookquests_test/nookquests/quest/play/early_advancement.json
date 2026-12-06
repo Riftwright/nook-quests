@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "An advancement from now",
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "minecraft:story/mine_stone",
+      "since_open": true
+    }
+  ]
+}

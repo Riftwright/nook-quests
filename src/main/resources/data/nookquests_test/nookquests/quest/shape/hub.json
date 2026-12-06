@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:shape",
+  "title": "The hub",
+  "shape": "hexagon",
+  "size": 2,
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

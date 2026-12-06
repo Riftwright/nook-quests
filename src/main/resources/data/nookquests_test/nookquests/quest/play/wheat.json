@@ -1,0 +1,14 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Wheat handed in",
+  "requires": [
+    "nookquests_test:play/gate"
+  ],
+  "tasks": [
+    {
+      "type": "submit",
+      "item": "minecraft:wheat",
+      "count": 8
+    }
+  ]
+}

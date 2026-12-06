@@ -1,0 +1,22 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "A log",
+  "description": "Punch a tree.",
+  "tasks": [
+    {
+      "type": "item",
+      "item": "#minecraft:logs"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "id": "minecraft:oak_planks",
+      "count": 4
+    },
+    {
+      "type": "xp",
+      "points": 5
+    }
+  ]
+}

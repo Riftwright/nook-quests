@@ -1,0 +1,21 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Two things",
+  "tasks": [
+    {
+      "type": "item",
+      "item": "minecraft:apple",
+      "count": 3
+    },
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "id": "minecraft:bread",
+      "count": 1
+    }
+  ]
+}

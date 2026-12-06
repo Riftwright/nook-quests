@@ -1,0 +1,20 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Two boxes in a minute",
+  "time_limit": "1m",
+  "tasks": [
+    {
+      "type": "check"
+    },
+    {
+      "type": "check",
+      "id": "second"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

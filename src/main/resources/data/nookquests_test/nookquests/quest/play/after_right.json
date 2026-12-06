@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Beyond the right road",
+  "requires": [
+    "nookquests_test:play/fork_right"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

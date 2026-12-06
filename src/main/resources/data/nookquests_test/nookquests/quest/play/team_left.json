@@ -1,0 +1,16 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A team's left road",
+  "branch": "nookquests_test:team_fork",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

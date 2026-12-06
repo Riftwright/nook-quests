@@ -1,0 +1,19 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A furnace and a chest at hand",
+  "tasks": [
+    {
+      "type": "nearby",
+      "radius": 3,
+      "blocks": [
+        {
+          "block": "minecraft:furnace"
+        },
+        {
+          "block": "#c:chests",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

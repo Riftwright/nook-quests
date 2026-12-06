@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Five jumps from now",
+  "tasks": [
+    {
+      "type": "stat",
+      "stat": "minecraft:custom",
+      "of": "minecraft:jump",
+      "count": 5,
+      "since_open": true
+    }
+  ]
+}

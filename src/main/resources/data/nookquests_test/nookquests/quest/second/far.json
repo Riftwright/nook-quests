@@ -1,0 +1,18 @@
+{
+  "chapter": "nookquests_test:second",
+  "title": "Far",
+  "requires": [
+    "nookquests_test:first/planks"
+  ],
+  "pos": [
+    2,
+    1
+  ],
+  "tasks": [
+    {
+      "type": "item",
+      "item": "minecraft:diamond"
+    }
+  ],
+  "icon": "minecraft:diamond_pickaxe"
+}

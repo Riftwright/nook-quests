@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Found in the overworld",
+  "appears_at": {
+    "dimension": "minecraft:overworld"
+  },
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

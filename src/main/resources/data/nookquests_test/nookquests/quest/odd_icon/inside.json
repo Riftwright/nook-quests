@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:odd_icon",
+  "title": "Its own icon of no mod too",
+  "icon": "nookquests_test:no_such_item",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

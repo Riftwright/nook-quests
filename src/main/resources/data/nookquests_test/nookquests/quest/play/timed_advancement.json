@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "An advancement against the clock",
+  "time_limit": "1m",
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "minecraft:story/root"
+    }
+  ]
+}

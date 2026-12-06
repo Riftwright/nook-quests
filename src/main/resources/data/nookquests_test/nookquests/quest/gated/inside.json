@@ -1,0 +1,9 @@
+{
+  "chapter": "nookquests_test:gated",
+  "title": "In a chapter never loaded",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

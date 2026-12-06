@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "An item of no mod",
+  "tasks": [
+    {
+      "type": "item",
+      "item": "nookquests_test:no_such_item"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A kit for the road",
+  "tasks": [
+    {
+      "type": "items",
+      "items": [
+        {
+          "item": "minecraft:apple",
+          "count": 2
+        },
+        {
+          "item": "minecraft:bread"
+        }
+      ]
+    }
+  ]
+}

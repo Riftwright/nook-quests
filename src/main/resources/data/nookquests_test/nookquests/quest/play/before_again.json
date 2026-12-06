@@ -1,0 +1,18 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Done again and again",
+  "repeat": {
+    "after": "1h"
+  },
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

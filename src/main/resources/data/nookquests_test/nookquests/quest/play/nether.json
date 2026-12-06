@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "The nether",
+  "tasks": [
+    {
+      "type": "location",
+      "dimension": "minecraft:the_nether"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Nothing to do",
+  "requires": [
+    "nookquests_test:first/log"
+  ]
+}

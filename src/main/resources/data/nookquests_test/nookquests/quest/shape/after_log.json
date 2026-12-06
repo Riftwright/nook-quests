@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:shape",
+  "title": "After a log of another chapter",
+  "requires": [
+    "nookquests_test:first/log"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

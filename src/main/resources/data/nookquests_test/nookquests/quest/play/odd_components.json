@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Components of no mod",
+  "tasks": [
+    {
+      "type": "item",
+      "item": "minecraft:potion",
+      "components": {
+        "nookquests_test:no_such_component": 1
+      }
+    }
+  ]
+}

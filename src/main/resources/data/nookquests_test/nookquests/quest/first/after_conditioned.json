@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "After a file not read",
+  "requires": [
+    "nookquests_test:first/conditioned",
+    "nookquests_test:first/log"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

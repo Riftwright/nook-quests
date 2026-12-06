@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A road alone",
+  "branch": "nookquests_test:alone",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

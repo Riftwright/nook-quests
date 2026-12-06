@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "The left road",
+  "branch": "nookquests_test:fork",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A furnace in a dimension made later",
+  "tasks": [
+    {
+      "type": "use",
+      "block": "minecraft:furnace",
+      "dimension": "nookquests_test:later"
+    }
+  ]
+}

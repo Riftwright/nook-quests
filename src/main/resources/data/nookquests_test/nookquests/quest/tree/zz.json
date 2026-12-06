@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:tree",
+  "title": "Behind the upper",
+  "requires": [
+    "nookquests_test:tree/p1"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

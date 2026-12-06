@@ -1,0 +1,15 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Three down",
+  "tasks": [
+    {
+      "type": "stat",
+      "stat": "minecraft:killed",
+      "of": [
+        "minecraft:zombie",
+        "minecraft:husk"
+      ],
+      "count": 3
+    }
+  ]
+}

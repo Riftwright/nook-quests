@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "The overworld",
+  "tasks": [
+    {
+      "type": "location",
+      "dimension": "minecraft:overworld"
+    }
+  ]
+}

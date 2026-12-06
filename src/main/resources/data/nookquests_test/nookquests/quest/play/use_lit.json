@@ -1,0 +1,16 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Use a lit furnace",
+  "requires": [
+    "nookquests_test:play/gate"
+  ],
+  "tasks": [
+    {
+      "type": "use",
+      "block": "minecraft:furnace",
+      "state": {
+        "lit": "true"
+      }
+    }
+  ]
+}

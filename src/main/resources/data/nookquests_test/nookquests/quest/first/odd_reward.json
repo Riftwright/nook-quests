@@ -1,0 +1,26 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Rewards nobody can give",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "id": "minecraft:stick",
+      "components": {
+        "minecraft:max_damage": 10
+      }
+    },
+    {
+      "type": "loot",
+      "table": "nookquests_test:quest/no_such_table"
+    },
+    {
+      "type": "xp",
+      "points": 2
+    }
+  ]
+}

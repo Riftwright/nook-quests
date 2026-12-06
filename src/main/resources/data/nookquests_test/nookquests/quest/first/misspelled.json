@@ -1,0 +1,17 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Misspelled",
+  "tasks": [
+    {
+      "type": "item",
+      "item": "minecraft:feather",
+      "cout": 8
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "pionts": 5
+    }
+  ]
+}

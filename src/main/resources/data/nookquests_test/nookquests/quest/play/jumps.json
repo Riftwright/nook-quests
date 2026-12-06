@@ -1,0 +1,16 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Jumps from now",
+  "requires": [
+    "nookquests_test:play/gate"
+  ],
+  "tasks": [
+    {
+      "type": "stat",
+      "stat": "minecraft:custom",
+      "of": "minecraft:jump",
+      "count": 3,
+      "since_open": true
+    }
+  ]
+}

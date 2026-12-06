@@ -1,0 +1,14 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Two tasks, one name",
+  "tasks": [
+    {
+      "type": "check",
+      "id": "a"
+    },
+    {
+      "type": "check",
+      "id": "a"
+    }
+  ]
+}

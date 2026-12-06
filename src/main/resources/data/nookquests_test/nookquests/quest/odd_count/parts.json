@@ -1,0 +1,15 @@
+{
+  "chapter": "nookquests_test:odd_count",
+  "title": "Parts that do not go together",
+  "icon": {
+    "id": "minecraft:stick",
+    "components": {
+      "minecraft:max_damage": 10
+    }
+  },
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

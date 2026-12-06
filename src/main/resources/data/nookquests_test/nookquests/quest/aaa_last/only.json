@@ -1,0 +1,9 @@
+{
+  "chapter": "nookquests_test:aaa_last",
+  "title": "The only one",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

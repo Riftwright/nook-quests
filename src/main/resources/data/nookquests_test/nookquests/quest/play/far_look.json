@@ -1,0 +1,15 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A furnace far off, through a spyglass",
+  "requires": [
+    "nookquests_test:play/gate"
+  ],
+  "tasks": [
+    {
+      "type": "look",
+      "block": "minecraft:furnace",
+      "distance": 64,
+      "spyglass": true
+    }
+  ]
+}

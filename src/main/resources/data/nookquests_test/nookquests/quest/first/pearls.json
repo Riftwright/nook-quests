@@ -1,0 +1,21 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "More than a stack",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "id": "minecraft:ender_pearl",
+      "count": 40
+    },
+    {
+      "type": "item",
+      "id": "minecraft:wooden_sword",
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "From the future",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "a_field_of_a_later_version": {
+    "x": 1
+  }
+}

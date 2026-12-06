@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Found in the nether",
+  "appears_at": {
+    "dimension": "minecraft:the_nether"
+  },
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

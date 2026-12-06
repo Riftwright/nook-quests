@@ -1,0 +1,8 @@
+{
+  "order": 8,
+  "icon": {
+    "id": "minecraft:ender_pearl",
+    "count": 64
+  },
+  "title": "An icon of more than a stack"
+}

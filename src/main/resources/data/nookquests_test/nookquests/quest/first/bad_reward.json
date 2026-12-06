@@ -1,0 +1,23 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "One good reward",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "id": "nookquests_test:no_such_item",
+      "count": 1
+    },
+    {
+      "type": "xp",
+      "points": 1
+    },
+    {
+      "type": "from_a_later_version"
+    }
+  ]
+}

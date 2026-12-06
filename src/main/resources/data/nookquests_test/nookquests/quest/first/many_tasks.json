@@ -1,0 +1,906 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Three hundred boxes",
+  "tasks": [
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    },
+    {
+      "type": "check"
+    }
+  ]
+}

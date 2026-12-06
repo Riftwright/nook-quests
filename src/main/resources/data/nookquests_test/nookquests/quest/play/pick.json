@@ -1,0 +1,27 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "One of two",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ],
+  "choose_one": [
+    {
+      "type": "item",
+      "id": "minecraft:apple",
+      "count": 1
+    },
+    {
+      "type": "item",
+      "id": "minecraft:bread",
+      "count": 1
+    }
+  ]
+}

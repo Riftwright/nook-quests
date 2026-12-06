@@ -1,0 +1,16 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A command for a reward",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "command",
+      "command": "/tag @s add nookquests_rewarded",
+      "icon": "minecraft:name_tag"
+    }
+  ]
+}

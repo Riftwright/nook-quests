@@ -1,0 +1,9 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "A task of a later version",
+  "tasks": [
+    {
+      "type": "from_a_later_version"
+    }
+  ]
+}

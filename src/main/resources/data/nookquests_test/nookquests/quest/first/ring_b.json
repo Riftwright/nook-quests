@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Ring B",
+  "requires": [
+    "nookquests_test:first/ring_a",
+    "nookquests_test:first/hidden"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

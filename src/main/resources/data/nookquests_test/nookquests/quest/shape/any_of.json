@@ -1,0 +1,14 @@
+{
+  "chapter": "nookquests_test:shape",
+  "title": "Any one",
+  "requires": [
+    "nookquests_test:shape/a",
+    "nookquests_test:shape/no_such_quest"
+  ],
+  "requires_count": 1,
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

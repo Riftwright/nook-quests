@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A biome of no mod",
+  "tasks": [
+    {
+      "type": "location",
+      "biome": "nookquests_test:nowhere"
+    }
+  ]
+}

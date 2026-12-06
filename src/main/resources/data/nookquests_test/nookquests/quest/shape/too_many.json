@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:shape",
+  "title": "More wanted than named",
+  "requires": [
+    "nookquests_test:shape/a"
+  ],
+  "requires_count": 3,
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

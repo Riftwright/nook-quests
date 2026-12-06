@@ -1,0 +1,18 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Read me",
+  "requires": [
+    "nookquests_test:first/log"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "loot",
+      "table": "nookquests_test:quest/gift"
+    }
+  ]
+}

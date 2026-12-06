@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:shape",
+  "title": "Branch B",
+  "requires": [
+    "nookquests_test:shape/hub"
+  ],
+  "shape": "round",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

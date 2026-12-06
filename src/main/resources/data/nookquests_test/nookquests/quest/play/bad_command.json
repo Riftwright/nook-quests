@@ -1,0 +1,19 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A command no one can read",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "command",
+      "command": "no_such_command at all"
+    },
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

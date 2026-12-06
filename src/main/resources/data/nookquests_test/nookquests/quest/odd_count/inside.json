@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:odd_count",
+  "title": "Two swords on its plate",
+  "icon": {
+    "id": "minecraft:diamond_sword",
+    "count": 2
+  },
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

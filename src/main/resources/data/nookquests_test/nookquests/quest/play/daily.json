@@ -1,0 +1,18 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Again in an hour",
+  "repeat": {
+    "after": "1h"
+  },
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

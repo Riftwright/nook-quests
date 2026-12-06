@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Beyond that",
+  "requires": [
+    "nookquests_test:play/after_again"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

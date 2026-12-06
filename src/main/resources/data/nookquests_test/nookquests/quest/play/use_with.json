@@ -1,0 +1,14 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Use a furnace with coal",
+  "requires": [
+    "nookquests_test:play/gate"
+  ],
+  "tasks": [
+    {
+      "type": "use",
+      "block": "#minecraft:mineable/pickaxe",
+      "item": "minecraft:coal"
+    }
+  ]
+}

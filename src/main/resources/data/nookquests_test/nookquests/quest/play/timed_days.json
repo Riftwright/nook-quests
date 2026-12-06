@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Within a day of the game",
+  "time_limit": {
+    "game_days": 1
+  },
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

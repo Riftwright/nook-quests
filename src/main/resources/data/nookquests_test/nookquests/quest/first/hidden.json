@@ -1,0 +1,18 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Dirt",
+  "tasks": [
+    {
+      "type": "advancement",
+      "advancement": "nookquests_test:quest/has_dirt",
+      "text": "Hold some dirt"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "id": "minecraft:torch",
+      "count": 3
+    }
+  ]
+}

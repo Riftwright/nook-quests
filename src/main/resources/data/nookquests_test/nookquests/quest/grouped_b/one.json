@@ -1,0 +1,9 @@
+{
+  "chapter": "nookquests_test:grouped_b",
+  "title": "One",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

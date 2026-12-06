@@ -1,0 +1,15 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Apples from now",
+  "requires": [
+    "nookquests_test:play/gate"
+  ],
+  "tasks": [
+    {
+      "type": "item",
+      "item": "minecraft:apple",
+      "count": 2,
+      "since_open": true
+    }
+  ]
+}

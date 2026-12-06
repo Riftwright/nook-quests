@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A block and an entity",
+  "tasks": [
+    {
+      "type": "look",
+      "block": "minecraft:furnace",
+      "entity": "minecraft:pig"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "A tag of no items",
+  "tasks": [
+    {
+      "type": "item",
+      "item": "#nookquests_test:no_such_tag"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+iconFile="nookquests.png"
+authors="${mod_authors}"
+credits="Made with AI under the author's direction: the code and textures by Claude (Anthropic)."
+description='''
+A small quest book written in data packs: chapters, a map of quests, rewards to claim. A quest is done when its tasks are - an advancement of any mod's or pack's, items held, a statistic reached, a box ticked. The mod carries no quests of its own; a modpack or another mod brings them.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version_floor},26.4)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[${jei_version_floor},)"
+    ordering="NONE"
+    side="CLIENT"

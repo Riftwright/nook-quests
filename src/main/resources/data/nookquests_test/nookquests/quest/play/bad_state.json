@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A state the block has not",
+  "tasks": [
+    {
+      "type": "use",
+      "block": "minecraft:furnace",
+      "state": {
+        "wet": "true"
+      }
+    }
+  ]
+}

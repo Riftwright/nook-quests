@@ -1,0 +1,14 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Look at a furnace",
+  "requires": [
+    "nookquests_test:play/gate"
+  ],
+  "tasks": [
+    {
+      "type": "look",
+      "block": "minecraft:furnace",
+      "ticks": 3
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "A statistic of no mod",
+  "tasks": [
+    {
+      "type": "stat",
+      "stat": "minecraft:killed",
+      "of": "nookquests_test:no_such_mob"
+    }
+  ]
+}

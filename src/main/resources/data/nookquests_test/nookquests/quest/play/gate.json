@@ -1,0 +1,9 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "The gate",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

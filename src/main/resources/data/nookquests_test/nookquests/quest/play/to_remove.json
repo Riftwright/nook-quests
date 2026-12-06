@@ -1,0 +1,9 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A quest the editor takes out",
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "A place sixty million across",
+  "pos": [
+    60000000,
+    0
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

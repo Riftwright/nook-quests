@@ -1,0 +1,17 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A quest the editor changes",
+  "tasks": [
+    {
+      "type": "item",
+      "item": "minecraft:stick",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

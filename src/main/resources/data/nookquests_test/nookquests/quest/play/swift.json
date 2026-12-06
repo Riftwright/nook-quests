@@ -1,0 +1,15 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "A potion of swiftness",
+  "tasks": [
+    {
+      "type": "item",
+      "item": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:swiftness"
+        }
+      }
+    }
+  ]
+}

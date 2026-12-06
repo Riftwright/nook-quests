@@ -1,0 +1,17 @@
+{
+  "chapter": "nookquests_test:first",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:never"
+    }
+  ],
+  "title": "Conditioned away",
+  "requires": [
+    "nookquests_test:first/read_me"
+  ],
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}
