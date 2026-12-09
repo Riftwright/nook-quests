@@ -100,16 +100,20 @@ final class NoteScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float a = g.partialTicks();
+        super.extractBackground(g);
         Look.panel(g, this.px, this.py, this.pw, this.ph);
         Look.fitText(g, this.font, Component.translatable("gui.nookquests.notes.heading", this.quest.title()), this.px + 10, this.py + 8,
                 this.pw - 20, Look.TITLE);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float a = g.partialTicks();
+        super.extractRenderState(g);
         this.hits.clear();
         int left = this.px + 10;
         int right = this.px + this.pw - 10;
@@ -193,7 +197,7 @@ final class NoteScreen extends Screen {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             for (Hit hit : this.hits) {
                 if (hit.holds(event.x(), event.y())) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                     hit.action().run();
                     return true;
                 }

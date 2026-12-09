@@ -237,11 +237,11 @@ public final class PlayTasks {
             if (this.structure.isPresent()) {
                 Things wanted = this.structure.get();
                 if (wanted.tag()) {
-                    return level.structureManager().getStructureWithPieceAt(pos, wanted.tagKey(Registries.STRUCTURE)).isValid();
+                    return level.structureManager().getStructureWithPieceAt(pos, wanted.tagKey(Registries.STRUCTURE)) != null;
                 }
                 Registry<Structure> structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
                 Optional<Holder.Reference<Structure>> structure = structures.get(wanted.id());
-                return structure.isPresent() && level.structureManager().getStructureWithPieceAt(pos, HolderSet.direct(structure.get())).isValid();
+                return structure.isPresent() && level.structureManager().getStructureWithPieceAt(pos, HolderSet.direct(structure.get())) != null;
             }
             return true;
         }

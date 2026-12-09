@@ -35,7 +35,9 @@ final class InventoryButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+        float a = graphics.partialTicks();
         this.setX(this.screen.getLeftPos() + FROM_LEFT);
         this.extractDefaultSprite(graphics);
         Look.sign(graphics, Look.Sign.BOOK, this.getX() + 2, this.getY() + 1);

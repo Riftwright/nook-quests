@@ -388,7 +388,7 @@ final class QuestEditScreen extends Screen {
             int lx = cx;
             int ly = ry + 4;
             Component shown = label;
-            this.addRenderableOnly((g, mx, my, a) -> g.text(this.font, shown, lx, ly, Look.TEXT, false));
+            this.renderables.add(g -> g.text(this.font, shown, lx, ly, Look.TEXT, false));
             this.addRenderableWidget(BrassButton.of(Component.literal("×"), b -> {
                 list.remove(index);
                 this.rebuild();
@@ -602,8 +602,10 @@ final class QuestEditScreen extends Screen {
     // ---- drawing and the mouse
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float a = g.partialTicks();
+        super.extractBackground(g);
         Look.panel(g, this.px, this.py, this.pw, this.ph);
         g.text(this.font, Component.translatable("gui.nookquests.edit.heading", this.id.toString()), this.px + 10, this.py + 8, Look.TITLE, false);
         int ly = this.py + 44;
@@ -615,12 +617,14 @@ final class QuestEditScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float a = g.partialTicks();
         if (this.focusSearch && this.search != null) {
             this.focusSearch = false;
             this.setFocused(this.search);
         }
-        super.extractRenderState(g, mouseX, mouseY, a);
+        super.extractRenderState(g);
         g.nextStratum();
         if (this.picking != null) {
             List<Item> items = this.found();

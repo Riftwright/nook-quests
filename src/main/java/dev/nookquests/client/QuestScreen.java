@@ -401,8 +401,10 @@ public final class QuestScreen extends Screen {
     // ---- drawing
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float a = g.partialTicks();
+        super.extractRenderState(g);
         this.follow();
         this.hits.clear();
         this.shown.clear();
@@ -436,10 +438,10 @@ public final class QuestScreen extends Screen {
                 default -> {}
             }
             if (this.teamName.isVisible()) {
-                this.teamName.extractRenderState(g, mouseX, mouseY, a);
+                this.teamName.extractRenderState(g);
             }
             if (this.findBox.isVisible()) {
-                this.findBox.extractRenderState(g, mouseX, mouseY, a);
+                this.findBox.extractRenderState(g);
             }
             return;
         }
@@ -1685,7 +1687,7 @@ public final class QuestScreen extends Screen {
             for (int i = this.hits.size() - 1; i >= 0; i--) {
                 Hit hit = this.hits.get(i);
                 if (hit.holds(event.x(), event.y())) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                     hit.action().run();
                     return true;
                 }
@@ -1771,7 +1773,7 @@ public final class QuestScreen extends Screen {
             this.dragging = false;
             if (!this.dragMoved) {
                 if (this.pressed != null && !this.pressed.equals(this.chosen)) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 }
                 this.choose(this.pressed);
             }
@@ -1849,7 +1851,7 @@ public final class QuestScreen extends Screen {
         if ((event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) && this.chosen != null
                 && this.pageAction != null) {
             // the open page's own button (claim, start, take the road) from the keyboard
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             this.pageAction.run();
             return true;
         }

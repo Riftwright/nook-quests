@@ -45,7 +45,7 @@ public final class NookQuestsClient {
         Network.saidShown = ClientQuests::saidArrived;
         Network.unusedShown = ClientQuests::unusedArrived;
         Things.worded = OwnLanguage::has;
-        modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, Tracking.LAYER, Tracking::render));
+        modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, Tracking.LAYER, g -> Tracking.render(g)));
         NeoForge.EVENT_BUS.addListener(ItemUses::onTooltip);
         NeoForge.EVENT_BUS.addListener((CustomizeGuiOverlayEvent.BossEventProgress event) -> Tracking.bossShown = true);
         modEventBus.addListener((RegisterKeyMappingsEvent event) -> event.register(OPEN));

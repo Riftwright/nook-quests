@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -242,9 +241,12 @@ public final class Rewards {
 
         @Override
         public @Nullable String missing(MinecraftServer server) {
-            ParseResults<CommandSourceStack> parse = server.getCommands().getDispatcher().parse(line(), source(server.createCommandSourceStack()));
-            CommandSyntaxException error = Commands.getParseException(parse);
-            return error != null ? "its command cannot be read (" + error.getMessage() + ")" : null;
+            try {
+                server.getCommands().parseBox().parse(line(), net.minecraft.commands.ParseContext.of(source(server.createCommandSourceStack()))).unpack();
+                return null;
+            } catch (CommandSyntaxException error) {
+                return "its command cannot be read (" + error.getMessage() + ")";
+            }
         }
 
         private static CommandSourceStack source(CommandSourceStack from) {

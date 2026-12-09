@@ -22,7 +22,8 @@ import dev.nookquests.quest.BookData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -56,6 +57,8 @@ public final class Photos {
     public record Shown(Identifier texture, int width, int height, Component caption) {}
 
     private static final Map<Identifier, Shown> LOADED = new HashMap<>();
+    /** The textures on the card, closed as they are let go (26.4: the texture manager only lends them out). */
+    private static final Map<Identifier, TextureResources> TEXTURES = new HashMap<>();
     private static final Set<Identifier> MISSING = new java.util.HashSet<>();
 
     static Path folder() {
@@ -191,7 +194,10 @@ public final class Photos {
             int width = image.getWidth();
             int height = image.getHeight();
             Identifier id = NookQuests.id("photo/" + Integer.toHexString(quest.hashCode()) + "_" + LOADED.size());
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Nook Quests picture of " + quest, image));
+            TextureResources texture = TextureResources.from2dImage(() -> "Nook Quests picture of " + quest, image);
+            image.close();
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(texture));
+            TEXTURES.put(id, texture);
             shown = new Shown(id, width, height, caption(quest));
             LOADED.put(quest, shown);
             return shown;
@@ -233,6 +239,8 @@ public final class Photos {
     static void clear() {
         Minecraft minecraft = Minecraft.getInstance();
         LOADED.values().forEach(shown -> minecraft.getTextureManager().release(shown.texture()));
+        TEXTURES.values().forEach(TextureResources::close);
+        TEXTURES.clear();
         LOADED.clear();
         MISSING.clear();
         PENDING.clear();

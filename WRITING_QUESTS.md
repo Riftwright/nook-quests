@@ -21,7 +21,7 @@ Ids are the file's path: `data/nook_pack/nookquests/quest/nookworks/sifter.json`
 
 In the Nook pack both packs are served to every world by the Global Packs mod: the data pack from
 `overrides/global_packs/required_data/<pack>/`, the resource pack from `overrides/global_packs/required_resources/<pack>/`,
-each with its `pack.mcmeta` (on 26.3: data format 121, resource format 97). Tried with the demo book and Global Packs
+each with its `pack.mcmeta` (on 26.4: data format 129, resource format 104; on 26.3: 121 and 97). Tried with the demo book and Global Packs
 26.3.3 on 2026-11-15: the quests and their Japanese texts arrived with no resource pack chosen in the options.
 
 ## A chapter
@@ -139,8 +139,8 @@ entered, a villager traded with). Give its task a `text`: it has no title of its
 { "criteria": { "crafted": { "trigger": "minecraft:recipe_crafted", "conditions": { "recipes": "minecraft:torch" } } } }
 ```
 
-**A broken advancement file stops the whole world from loading** in 26.3 (advancements are a registry there:
-`Registry loading errors ... Failed to parse <id>`), and 26.3 writes many conditions differently from 1.21 (here
+**A broken advancement file stops the whole world from loading** in 26.3 and 26.4 (advancements are a registry there:
+`Registry loading errors ... Failed to parse <id>`), and they write many conditions differently from 1.21 (here
 `recipes`, not `recipe_id`). Copy a trigger's shape from the game's source or from an advancement that loads
 (Nookworks' own, written by its `tools/gen_advancements.py`), never from memory, and load the pack once before
 handing it on.
@@ -180,7 +180,7 @@ function), and then it does nothing, with no word to the player.
 - After `/reload`, read the log: `Quest book: N quests in M chapters (K files left out)`, a line for each quest,
   reward or icon left out, a `Quest file ...: nothing reads the field "..."` for each field misspelled (the file loads with the default in
   its place: a `"cout": 8` is a count of one), and any `Couldn't parse data file` (a kind of task that does not
-  exist, a `pos` out of reason, a condition written wrongly). In 26.3 a condition or loot function is named by `"type"`.
+  exist, a `pos` out of reason, a condition written wrongly). In 26.3 and 26.4 a condition or loot function is named by `"type"`.
 - `/nookquests complete <player> <quest>` sets a quest done, `/nookquests reset <player> [quest]` forgets it (claimed
   rewards too): for trying a chapter out. In a team a reset is the team's: the quest starts over for all, and every
   member may claim it again once it is done. A reset also takes back advancements made for quests - those with no

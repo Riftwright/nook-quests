@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 version = mod_version
@@ -8,6 +8,10 @@ group = mod_group_id
 
 base {
     archivesName = mod_id
+}
+
+tasks.named('jar') {
+    archiveFileName = "${mod_id}-${mod_version}${project.findProperty('jar_suffix') ?: ''}.jar"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
@@ -21,9 +25,16 @@ repositories {
     }
 }
 
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    if (file('libs/nookworks-dev.jar').exists()) {
+        localRuntime files('libs/nookworks-dev.jar')
+    }
+    compileOnly "mezz.jei:jei-${jei_minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${jei_minecraft_version}-neoforge-api:${jei_version}"
 }
 
 neoForge {
@@ -35,6 +46,20 @@ neoForge {
             client()
             gameDirectory = project.file('run')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        // A client an agent drives (tools/mcwin.ps1), through Nookworks' input bridge: Nookworks is in this run only
+        // (libs/nookworks-dev.jar, tools/nookworks_dev_jar.py), never compiled against nor named in mods.toml
+        agentClient {
+            client()
+            gameDirectory = project.file('run-agent')
+            programArguments.addAll '--quickPlaySingleplayer', project.findProperty('agentWorld') ?: 'Nookworks Test'
+            systemProperty 'nookworks.agentInput', 'true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.warnings.logofile.hide', 'true'
+            if (project.hasProperty('agentWindow')) {
+                def size = project.property('agentWindow').toString().split('x')
+                programArguments.addAll '--width', size[0], '--height', size[1]
+            }
         }
         gameTestServer {
             type = "gameTestServer"

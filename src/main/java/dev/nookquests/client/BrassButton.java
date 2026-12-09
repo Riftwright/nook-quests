@@ -29,8 +29,10 @@ final class BrassButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        boolean lit = this.active && this.isHoveredOrFocused();
+    protected void extractContents(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        float a = g.partialTicks();
+        boolean lit = this.active && (this.isHovered() || this.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard());
         Look.button(g, this.getX(), this.getY(), this.getWidth(), this.getHeight(), lit || this.chosen, this.active || this.chosen);
         Font font = Minecraft.getInstance().font;
         Component label = this.getMessage();

@@ -1,6 +1,6 @@
 # Nook Quests
 
-A lightweight quest book for Minecraft Java (NeoForge 26.3), written in data packs.
+A lightweight quest book for Minecraft Java (NeoForge 26.4; the `main` branch is 26.3), written in data packs.
 
 - **Chapters, a map of quests, rewards to claim.** Open it with **J** or the button on your inventory.
 - **A quest is done when its tasks are**: an advancement earned (any mod's, vanilla's, or one made for the quest),

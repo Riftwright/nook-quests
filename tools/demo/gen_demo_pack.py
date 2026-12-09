@@ -16,8 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 NS = "demo"
-DATA_FORMAT = 121      # Minecraft 26.3
-RESOURCE_FORMAT = 97
+DATA_FORMAT = 129      # Minecraft 26.4 (26.3: 121 and 97)
+RESOURCE_FORMAT = 104
 
 
 def mod(modid):

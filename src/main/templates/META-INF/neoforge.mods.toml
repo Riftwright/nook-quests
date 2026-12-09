@@ -16,7 +16,7 @@ A small quest book written in data packs: chapters, a map of quests, rewards to 
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
-    versionRange="[${neo_version_floor},26.4)"
+    versionRange="[${neo_version_floor},26.5)"
     ordering="NONE"
     side="BOTH"
 

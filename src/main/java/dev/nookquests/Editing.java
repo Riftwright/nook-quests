@@ -78,7 +78,7 @@ public final class Editing {
     public static boolean mayEdit(ServerPlayer player) {
         // the editor switched on by the pack, and the player may use commands: an operator, or alone in a world with
         // cheats on (the game makes the owner of a world played alone an operator only then)
-        return ServerConfig.features().editor() && Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack());
+        return ServerConfig.features().editor() && Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack());
     }
 
     private static @Nullable Codec<?> codec(String kind) {

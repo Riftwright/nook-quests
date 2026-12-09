@@ -8,7 +8,7 @@ import dev.nookquests.progress.QuestState.Status;
 import dev.nookquests.quest.Mark;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -99,7 +99,7 @@ final class Look {
     }
 
     static void sign(GuiGraphicsExtractor g, Sign sign, int x, int y) {
-        g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, sign.cell * 16, 0, sign.size, sign.size, ICONS_W, 16);
+        g.blit(GuiPipeline.TEXTURED, ICONS, x, y, sign.cell * 16, 0, sign.size, sign.size, ICONS_W, 16);
     }
 
     /** The screen's panel: a black outline with its corners cut, a brass rim lit from the top left, the steel face, a rivet in each corner. */
@@ -140,7 +140,7 @@ final class Look {
             for (int tx = 0; tx < w; tx += STEEL_SIZE) {
                 int bw = Math.min(STEEL_SIZE, w - tx);
                 int bh = Math.min(STEEL_SIZE, h - ty);
-                g.blit(RenderPipelines.GUI_TEXTURED, STEEL, x + tx, y + ty, 0, 0, bw, bh, STEEL_SIZE, STEEL_SIZE, tint);
+                g.blit(GuiPipeline.TEXTURED, STEEL, x + tx, y + ty, 0, 0, bw, bh, STEEL_SIZE, STEEL_SIZE, tint);
             }
         }
     }

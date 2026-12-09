@@ -100,7 +100,7 @@ public final class Tracking {
     }
 
     /** The lines at the top left: drawn under any screen, not with the game's interface hidden (F1). */
-    static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+    static void render(GuiGraphicsExtractor g) {
         Minecraft minecraft = Minecraft.getInstance();
         boolean boss = bossShown;
         bossShown = false;

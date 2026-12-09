@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 for Minecraft 26.4 (beta)
+
+The same as 1.2.0, for Minecraft 26.4 on NeoForge 26.4.0.0-beta or later (`nookquests-1.2.0-mc26.4.jar`). A beta
+because NeoForge's 26.4 is. Nothing changed for players or pack makers: quest files, saves and settings are the same
+as 1.2.0's.
+- The JEI link (R and U over an item on a quest's page) waits for JEI's 26.4 build: it could not be tried yet.
+
 ## 1.2.0
 
 For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Needs the same version on the server and on the clients: the

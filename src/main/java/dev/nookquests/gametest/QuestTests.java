@@ -450,16 +450,25 @@ final class QuestTests {
             check(helper, Tracker.announced(player).isEmpty(), "forgotten once the player has been looked at");
         });
 
+        // The server's own commands: 26.4 builds its tree from RegisterCommandsEvent and refuses an argument or a
+        // suggestion not of its kinds (the server would not start), so this also shows the command is on the server.
         withPlayer("an_operator_sets_a_quest_done_and_resets_it_by_command", (helper, player) -> {
             MinecraftServer server = helper.getLevel().getServer();
+            net.minecraft.commands.Commands commands = server.getCommands();
+            String line = "nookquests reset " + player.getGameProfile().name() + " " + q("second/far");
+            try {
+                commands.parseBox().parse(line, net.minecraft.commands.ParseContext.of(server.createCommandSourceStack())).unpack();
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                check(helper, false, "the server takes \"" + line + "\": " + e.getMessage());
+            }
             same(helper, Status.LOCKED, status(player, "second/far"), "before");
-            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+            commands.performPrefixedCommand(server.createCommandSourceStack(),
                     "nookquests complete " + player.getGameProfile().name() + " " + q("second/far"));
             same(helper, Status.CLAIMED, status(player, "second/far"), "set done (it has nothing to claim)");
-            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+            commands.performPrefixedCommand(server.createCommandSourceStack(),
                     "nookquests reset " + player.getGameProfile().name() + " " + q("second/far"));
             same(helper, Status.LOCKED, status(player, "second/far"), "reset");
-            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "nookquests complete " + player.getGameProfile().name() + " " + q("no/such"));
+            commands.performPrefixedCommand(server.createCommandSourceStack(), "nookquests complete " + player.getGameProfile().name() + " " + q("no/such"));
             check(helper, !Tracker.progress(player).forced(q("no/such")), "a quest that is not there is not set done");
         });
 
@@ -724,6 +733,8 @@ final class QuestTests {
             Vec3 aim = Vec3.atCenterOf(at).subtract(eye);
             player.setYRot((float) (Math.toDegrees(Math.atan2(-aim.x, aim.z))));
             player.setXRot((float) (Math.toDegrees(-Math.atan2(aim.y, Math.sqrt(aim.x * aim.x + aim.z * aim.z)))));
+            player.setYHeadRot(player.getYRot()); // 26.4: the view follows the head, which a new player has any way round
+            player.yHeadRotO = player.getYRot();
             PlayTasks.Look look = (PlayTasks.Look) book(helper).quest(q("play/look")).tasks().get(0);
             check(helper, Tracker.sees(player, look), "the player looks at the furnace");
             MinecraftServer server = helper.getLevel().getServer();

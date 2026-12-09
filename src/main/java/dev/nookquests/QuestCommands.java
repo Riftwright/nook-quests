@@ -11,7 +11,7 @@ import dev.nookquests.progress.Tracker;
 import dev.nookquests.quest.QuestData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
@@ -29,11 +29,18 @@ public final class QuestCommands {
 
     private static final DynamicCommandExceptionType NO_SUCH_QUEST =
             new DynamicCommandExceptionType(quest -> Component.translatable("commands.nookquests.no_such_quest", String.valueOf(quest)));
-    private static final SuggestionProvider<CommandSourceStack> QUESTS = (context, builder) ->
-            SharedSuggestionProvider.suggestResource(QuestData.book(context.getSource().getServer()).questIds(), builder);
+    // 26.4: a suggestion the command tree takes must be one of its own kinds (a raw lambda is refused, and the server
+    // stops as it starts): asked of the server, as vanilla's own lists of ids are
+    private static final SuggestionProvider<CommandSourceStack> QUESTS = net.minecraft.commands.suggestions.SuggestionProviders.serverOnly(
+            (server, context, builder) -> SuggestionContext.suggestResource(QuestData.book(server).questIds(), builder));
 
     public static void register(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal(NookQuests.MODID).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        tree(event.getDispatcher());
+    }
+
+    /** The command's tree, on any dispatcher (a GameTest builds a {@code Commands} of its own from it). */
+    public static void tree(com.mojang.brigadier.CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal(NookQuests.MODID).requires(Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("reset").then(Commands.argument("players", EntityArgument.players())
                         .executes(c -> reset(c.getSource(), EntityArgument.getPlayers(c, "players"), Optional.empty()))
                         .then(Commands.argument("quest", IdentifierArgument.id()).suggests(QUESTS)
