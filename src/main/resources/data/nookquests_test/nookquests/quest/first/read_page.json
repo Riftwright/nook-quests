@@ -1,0 +1,15 @@
+{
+  "chapter": "nookquests_test:first",
+  "title": "Read this first",
+  "description": "A page to read.",
+  "requires": [
+    "nookquests_test:first/log"
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "id": "minecraft:bread",
+      "count": 2
+    }
+  ]
+}

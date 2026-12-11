@@ -37,12 +37,13 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * the server decides.
  *
  * <p>The channel is optional: a player without the mod can join a server that has it (and has no book), and the other
- * way round. Its version is {@link #VERSION}: a change to what a payload holds raises it.
+ * way round. Its version is {@link #VERSION}: a change to what a payload holds, or to what the server reads in it, raises
+ * it (6: a {@link Press} of {@link Press#READ}, without which a quest of nothing to do would never be done).
  */
 public final class Network {
     private Network() {}
 
-    public static final String VERSION = "5";
+    public static final String VERSION = "6";
 
     /**
      * The book, sent as the data it is written in (so a new kind of task or reward needs no wire format of its own), and
@@ -137,6 +138,9 @@ public final class Network {
     /** The player pressed the line of task number {@code task} of {@code quest}: a box to tick. */
     /** A task's line pressed: {@code task} its place in the quest, in the book of that {@code generation}. */
     public record Press(Identifier quest, int task, int generation) implements CustomPacketPayload {
+        /** The task a book names when the page of a quest with no tasks is opened: read, so it is done. */
+        public static final int READ = -1;
+
         public static final Type<Press> TYPE = new Type<>(NookQuests.id("press"));
         public static final StreamCodec<ByteBuf, Press> STREAM_CODEC = StreamCodec.composite(
                 Identifier.STREAM_CODEC, Press::quest, ByteBufCodecs.VAR_INT, Press::task, ByteBufCodecs.VAR_INT, Press::generation, Press::new);

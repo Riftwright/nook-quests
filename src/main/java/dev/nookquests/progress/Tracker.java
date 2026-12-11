@@ -75,6 +75,11 @@ public final class Tracker {
         return quest + "#" + task.common().id().orElse(Integer.toString(index));
     }
 
+    /** Where a quest with no tasks keeps that its page was read (it has no task whose key this could be). */
+    public static String readKey(Identifier quest) {
+        return quest + "#:read";
+    }
+
     /** {@code player}'s own record: their claims, and (out of a team) all they did. */
     public static PlayerProgress progress(ServerPlayer player) {
         return player.getData(PlayerProgress.TYPE);
@@ -207,6 +212,9 @@ public final class Tracker {
                 value = Math.clamp(value, 0, goal);
                 values.add(value);
                 all &= value >= goal;
+            }
+            if (quest.tasks().isEmpty() && quest.hasRewards() && !settled && progress.value(readKey(quest.id())) <= 0) {
+                all = false; // a page with a reward and nothing to do: done once it is read (opened in the book), not before
             }
             if (startedAt != null && !all && !settled && !progress.forced(quest.id()) && rules.timeLimit().get().over(server, startedAt)) {
                 // the time ran out: what was counted is forgotten, and it waits to be started again
@@ -653,6 +661,16 @@ public final class Tracker {
         }
         ServerBook book = QuestData.book(player.level().getServer());
         BookData.QuestEntry entry = book.quest(quest);
+        if (entry != null && index == Network.Press.READ && entry.tasks().isEmpty()) {
+            // its page was opened: a quest of nothing to do is done
+            QuestState state = states(player).get(quest);
+            if (state == null || state.status() != Status.OPEN || shared(player).value(readKey(quest)) > 0) {
+                return false;
+            }
+            shared(player).setValue(readKey(quest), 1);
+            look(player);
+            return true;
+        }
         if (entry == null || index < 0 || index >= entry.tasks().size() || !entry.tasks().get(index).byHand()) {
             return false;
         }

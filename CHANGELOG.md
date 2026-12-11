@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 for Minecraft 26.3
+
+For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Needs the same version on the server and on the clients: the
+network's version is raised, and a 1.2.0 client shows no book on a 1.3.0 server.
+- A quest with no tasks and a reward is done once its page is opened in the book, no longer as soon as it opens: a
+  pack's opening pages are read before their rewards are taken. One with no rewards is still done as it opens (it
+  joins quests). A quest of this kind done and claimed in an older version stays so.
+- Toasts that come while the book is open (a quest done, a recipe unlocked) wait until it is closed and the world is in
+  view again: they no longer lie over the book's buttons at the top right.
+- After "Claim all", its button stays in its place, unlit, until the book is closed: the buttons beside it no longer
+  slide under the mouse.
+- On the map, the quest whose page is open shows no tooltip: the page says it, and the tooltip lay over the book.
+
 ## 1.2.0
 
 For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Needs the same version on the server and on the clients: the

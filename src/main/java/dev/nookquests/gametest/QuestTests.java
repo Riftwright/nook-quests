@@ -115,7 +115,7 @@ final class QuestTests {
         test("book_holds_the_quests_that_can_be_done_here", helper -> {
             Set<Identifier> ids = book(helper).questIds();
             for (String in : List.of("first/log", "first/planks", "first/stone_age", "first/hidden", "first/zombies", "first/read_me",
-                    "first/after_gone", "first/after_conditioned", "first/bad_reward", "first/unknown_field", "first/no_tasks",
+                    "first/after_gone", "first/after_conditioned", "first/bad_reward", "first/unknown_field", "first/no_tasks", "first/read_page",
                     "first/two_tasks", "first/misspelled", "first/after_ring", "first/self", "first/flag", "first/many_tasks",
                     "odd_icon/inside", "second/far", "second/placed", "second/laid_out", "aaa_last/only", "first/pearls", "first/odd_reward",
                     "odd_count/inside", "odd_count/parts")) {
@@ -335,6 +335,54 @@ final class QuestTests {
             same(helper, Status.LOCKED, status(player, "first/no_tasks"), "before");
             hold(player, Items.OAK_LOG, 1);
             same(helper, Status.CLAIMED, status(player, "first/no_tasks"), "after");
+        });
+
+        withPlayer("a_page_of_nothing_to_do_and_a_reward_is_done_once_read", (helper, player) -> {
+            check(helper, !Tracker.press(player, q("first/read_page"), Network.Press.READ), "not read while it is locked");
+            hold(player, Items.OAK_LOG, 1);
+            same(helper, Status.OPEN, status(player, "first/read_page"), "open, its page not opened yet");
+            same(helper, 0, Tracker.claim(player, Optional.of(q("first/read_page"))), "nothing to claim before it is read");
+            check(helper, !Tracker.press(player, q("first/log"), Network.Press.READ), "a quest with tasks is not read done");
+            check(helper, !Tracker.press(player, q("first/no_tasks"), Network.Press.READ), "nor one already done");
+            check(helper, Tracker.press(player, q("first/read_page"), Network.Press.READ), "its page opened");
+            same(helper, Status.COMPLETE, status(player, "first/read_page"), "read, its reward waiting");
+            check(helper, !Tracker.press(player, q("first/read_page"), Network.Press.READ), "not twice");
+            same(helper, 1, Tracker.claim(player, Optional.of(q("first/read_page"))), "claimed");
+            same(helper, 2, held(player, Items.BREAD), "two breads");
+            same(helper, Status.CLAIMED, status(player, "first/read_page"), "claimed");
+        });
+
+        withPlayer("a_page_to_read_again_is_read_each_round", (helper, player) -> {
+            same(helper, Status.OPEN, status(player, "play/read_again"), "open, not read");
+            check(helper, Tracker.press(player, q("play/read_again"), Network.Press.READ), "read");
+            same(helper, 1, Tracker.claim(player, Optional.of(q("play/read_again"))), "claimed");
+            same(helper, Status.OPEN, status(player, "play/read_again"), "open again, to be read again");
+            check(helper, Tracker.press(player, q("play/read_again"), Network.Press.READ), "read again");
+            same(helper, Status.COMPLETE, status(player, "play/read_again"), "done again");
+            check(helper, !Tracker.press(player, q("play/read_again"), Network.Press.READ, QuestData.generation() + 1),
+                    "not from a book older or newer than the server's");
+        });
+
+        withPlayer("a_page_read_by_a_teammate_is_read_for_the_team", (helper, player) -> {
+            ServerPlayer other = NookQuestsGameTests.join(helper);
+            try {
+                check(helper, TeamTalk.ask(player, TeamTalk.CREATE, "", Optional.empty()), "a team made");
+                java.util.UUID team = Teams.of(helper.getLevel().getServer()).teamOf(player.getUUID()).id();
+                check(helper, TeamTalk.ask(player, TeamTalk.INVITE, other.getGameProfile().name(), Optional.empty()), "invited");
+                check(helper, TeamTalk.ask(other, TeamTalk.ACCEPT, "", Optional.of(team)), "and joins");
+                hold(player, Items.OAK_LOG, 1);
+                check(helper, Tracker.press(player, q("first/read_page"), Network.Press.READ), "read by one");
+                same(helper, Status.COMPLETE, status(other, "first/read_page"), "done for the other, their reward waiting");
+            } finally {
+                NookQuestsGameTests.leave(other);
+            }
+        });
+
+        withPlayer("a_page_claimed_before_reading_was_asked_stays_claimed", (helper, player) -> {
+            // a save of 1.2.0, where the quest was done as it opened and its reward taken
+            hold(player, Items.OAK_LOG, 1);
+            Tracker.progress(player).claim(q("first/read_page"), 0);
+            same(helper, Status.CLAIMED, status(player, "first/read_page"), "still claimed, not open again");
         });
 
         withPlayer("a_reward_is_claimed_once", (helper, player) -> {

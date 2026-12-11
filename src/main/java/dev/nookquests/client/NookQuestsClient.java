@@ -52,12 +52,17 @@ public final class NookQuestsClient {
         modEventBus.addListener((AddClientReloadListenersEvent event) -> event.addListener(Theme.ID, new Theme()));
         NeoForge.EVENT_BUS.addListener(NookQuestsClient::onTick);
         NeoForge.EVENT_BUS.addListener(NookQuestsClient::onScreenInit);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientQuests.clear());
+        NeoForge.EVENT_BUS.addListener(HeldToasts::onAdd);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
+            ClientQuests.clear();
+            HeldToasts.clear();
+        });
     }
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         Photos.tick();
+        HeldToasts.tick(minecraft);
         while (OPEN.consumeClick()) {
             if (minecraft.player != null && minecraft.gui.screen() == null) {
                 minecraft.gui.setScreen(new QuestScreen());
