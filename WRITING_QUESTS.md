@@ -285,7 +285,8 @@ the players' extras `near` (the glow of a quest nearly done), `hud_back` (behind
 
 ## Texts
 
-Titles short (they are cut at the list's width and shown whole on hover); a description of one to three sentences.
+Titles short (they are cut at the list's width and shown whole on hover); a description of one to three sentences:
+the strip over the map shows a chapter's or quest's description in two lines (cut short there; a quest's page has it whole).
 Eight languages: en_us, ja_jp, zh_cn, zh_tw, ko_kr, es_es, ru_ru, pt_br (and the regional copies Nookworks makes).
 Use each language's in-game names for items and machines. Japanese and English are written, not translated from
 each other.

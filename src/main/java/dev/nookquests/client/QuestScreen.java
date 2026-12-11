@@ -53,6 +53,9 @@ public final class QuestScreen extends Screen {
     private static final int CELL_W = 40;
     private static final int CELL_H = 34;
     private static final int NODE = 26;
+    /** The strip over the map: a name and {@link #STRIP_LINES} lines under it. */
+    private static final int STRIP_H = 35;
+    private static final int STRIP_LINES = 2;
     private static final float[] ZOOMS = {0.5F, 0.75F, 1.0F, 1.5F, 2.0F};
     private static final int ROW = 24;
     /** A group's name over its chapters in the list. */
@@ -75,6 +78,8 @@ public final class QuestScreen extends Screen {
     private int mapY;
     private int mapW;
     private int mapH;
+    /** The chapter row under the pointer this frame, for the strip. */
+    private BookData.@Nullable ChapterEntry overChapter;
 
     private @Nullable Identifier chapter;
     private @Nullable Identifier chosen;
@@ -217,9 +222,9 @@ public final class QuestScreen extends Screen {
         this.listY = this.py + 22;
         this.listH = this.ph - 29;
         this.mapX = this.listX + this.listW + 4;
-        this.mapY = this.listY;
+        this.mapY = this.listY + STRIP_H + 3; // under the strip that says what the pointer is on
         this.mapW = this.px + this.pw - 7 - this.mapX;
-        this.mapH = this.listH;
+        this.mapH = this.listH - STRIP_H - 3;
     }
 
     @Override
@@ -423,11 +428,13 @@ public final class QuestScreen extends Screen {
         float pulse = (float) (Math.sin(Util.getMillis() / 280.0) * 0.5 + 0.5);
         ClientQuests.Node underNode = this.nodeAt(mouseX, mouseY);
         BookData.QuestEntry under = underNode == null ? null : underNode.quest();
+        this.overChapter = null;
         this.chapters(g, mouseX, mouseY, false);
         this.map(g, underNode, pulse, false);
         g.nextStratum(); // over the item icons: the signs on them
         this.chapters(g, mouseX, mouseY, true);
         this.map(g, underNode, pulse, true);
+        this.strip(g, this.panel == Panel.NONE && !this.dragMoved ? under : null);
         this.teamName.setVisible(false);
         this.findBox.setVisible(false);
         if (this.panel != Panel.NONE) {
@@ -471,10 +478,6 @@ public final class QuestScreen extends Screen {
             g.nextStratum();
             g.fill(this.mapX + 3, this.mapY + this.mapH - 16, this.mapX + 9 + room, this.mapY + this.mapH - 3, Look.HINT_BACK);
             Look.fitText(g, this.font, hint, this.mapX + 6, this.mapY + this.mapH - 13, room, Look.DIM);
-        }
-        // (none for the quest whose page is open: the page says it all, and the tooltip would lie over the book beside it)
-        if (under != null && !this.dragMoved && !under.id().equals(this.chosen)) {
-            this.questTooltip(g, under, mouseX, mouseY);
         }
     }
 
@@ -985,12 +988,8 @@ public final class QuestScreen extends Screen {
                     }
                     g.text(this.font, soon, right - this.font.width(soon), y + 13, Look.NEAR, false);
                 }
-                if (over && (cut || !entry.description().getString().isEmpty())) {
-                    List<FormattedCharSequence> lines = new ArrayList<>(Look.lines(this.font, entry.title(), 200));
-                    if (!entry.description().getString().isEmpty()) {
-                        lines.addAll(Look.lines(this.font, entry.description().copy().withStyle(ChatFormatting.GRAY), 200));
-                    }
-                    g.setTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+                if (over) {
+                    this.overChapter = entry; // its whole name and what it is about: in the strip over the map
                 }
                 Identifier id = entry.id();
                 if (y + ROW > this.listY && y < this.listY + this.listH) {
@@ -1169,39 +1168,86 @@ public final class QuestScreen extends Screen {
         g.fill(Math.min(bend, tx - side * half), ty - 1, Math.max(bend, tx - side * half), ty + 1, color);
     }
 
-    private void questTooltip(GuiGraphicsExtractor g, BookData.QuestEntry quest, int mouseX, int mouseY) {
-        Status status = ClientQuests.status(quest);
-        List<Component> lines = new ArrayList<>();
-        lines.add(quest.title().copy().withStyle(switch (status) {
-            case LOCKED, CLOSED, UNFOUND -> ChatFormatting.GRAY;
-            case OPEN, WAITING -> ChatFormatting.WHITE;
-            case COMPLETE -> ChatFormatting.GOLD;
-            case CLAIMED -> ChatFormatting.GREEN;
-        }));
-        lines.add(statusLine(status).copy().withStyle(ChatFormatting.GRAY));
-        if (quest.mark().optional()) {
-            lines.add(Component.translatable("gui.nookquests.optional").withStyle(ChatFormatting.GRAY));
-        }
-        if (status == Status.LOCKED) {
-            this.stillRequired(quest).forEach(line -> lines.add(line.copy().withStyle(ChatFormatting.GRAY)));
-        }
-        if (!editMode && ClientConfig.on(ClientConfig.TEAMMATES)) {
-            for (Network.Member member : this.workingOn(quest.id())) {
-                lines.add(Component.translatable("gui.nookquests.teammate_on", member.name()).withStyle(ChatFormatting.GRAY));
+    /**
+     * The strip over the map: what the pointer is on - a quest of the map, else a chapter of the list, else the chapter
+     * open - said in a place of its own, where no tooltip lies over the map or the page (the author's word, 2026-12-11).
+     */
+    private void strip(GuiGraphicsExtractor g, BookData.@Nullable QuestEntry quest) {
+        int x = this.mapX;
+        int y = this.listY;
+        Look.bay(g, x, y, this.mapW, STRIP_H);
+        int left = x + 6;
+        int inner = this.mapW - 12;
+        Component head;
+        int headColor;
+        Component side = null;
+        List<Component> body = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        if (quest != null) {
+            Status status = ClientQuests.status(quest);
+            head = quest.title();
+            headColor = switch (status) {
+                case LOCKED, CLOSED, UNFOUND -> Look.DIM;
+                case OPEN, WAITING -> Look.TEXT;
+                case COMPLETE -> Look.TITLE;
+                case CLAIMED -> Look.GOOD;
+            };
+            side = quest.mark().optional() ? Component.translatable("gui.nookquests.strip.side", statusLine(status),
+                    Component.translatable("gui.nookquests.optional")) : statusLine(status);
+            if (status == Status.LOCKED) {
+                // on one line: "First: A, B", or "First, 1 of these: A, B"
+                Component names = null;
+                for (Identifier before : quest.requires()) {
+                    BookData.QuestEntry required = ClientQuests.quest(before);
+                    if (required != null && !ClientQuests.status(required).done() && ClientQuests.shown(required)) {
+                        names = names == null ? required.title() : Component.translatable("gui.nookquests.strip.list", names, required.title());
+                    }
+                }
+                if (names != null) {
+                    body.add(quest.need() < quest.needs().size()
+                            ? Component.translatable("gui.nookquests.strip.then", Component.translatable("gui.nookquests.requires_some", quest.need() - met(quest)), names)
+                            : Component.translatable("gui.nookquests.requires", names));
+                    colors.add(Look.DIM);
+                }
+            }
+            if (!editMode && ClientConfig.on(ClientConfig.TEAMMATES)) {
+                for (Network.Member member : this.workingOn(quest.id())) {
+                    body.add(Component.translatable("gui.nookquests.teammate_on", member.name()));
+                    colors.add(Look.DIM);
+                }
+            }
+            if (!ClientQuests.notes(quest.id()).isEmpty()) {
+                body.add(Component.translatable("gui.nookquests.notes.count", ClientQuests.notes(quest.id()).size()));
+                colors.add(Look.NEAR);
+            }
+            if (!quest.description().getString().isEmpty()) {
+                body.add(quest.description());
+                colors.add(Look.TEXT);
+            }
+        } else {
+            BookData.ChapterEntry chapter = this.overChapter != null ? this.overChapter : this.chapter == null ? null : this.chapterEntry(this.chapter);
+            if (chapter == null) {
+                return;
+            }
+            head = chapter.title();
+            headColor = Look.TITLE;
+            if (!chapter.description().getString().isEmpty()) {
+                body.add(chapter.description());
+                colors.add(Look.TEXT);
             }
         }
-        if (!ClientQuests.notes(quest.id()).isEmpty()) {
-            lines.add(Component.translatable("gui.nookquests.notes.count", ClientQuests.notes(quest.id()).size()).withStyle(ChatFormatting.YELLOW));
+        int sideW = side == null ? 0 : Math.min(this.font.width(side), inner / 2);
+        Look.fitText(g, this.font, head, left, y + 4, inner - (sideW > 0 ? sideW + 8 : 0), headColor);
+        if (side != null) {
+            Look.fitText(g, this.font, side, left + inner - sideW, y + 4, sideW, Look.DIM);
         }
-        // beside the pointer, but never over the page open beside the map (its buttons lie just there)
-        int pageLeft = this.chosen != null ? this.mapX + this.mapW - this.pageWidth() : Integer.MAX_VALUE;
-        g.setTooltipForNextFrame(this.font, lines.stream().map(Component::getVisualOrderText).toList(), (width, height, x, y, w, h) -> {
-            int tx = x + 12;
-            if (tx + w > Math.min(pageLeft, width - 4)) {
-                tx = Math.max(4, x - 12 - w);
-            }
-            return new org.joml.Vector2i(tx, Math.clamp(y - 12, 4, Math.max(4, height - h - 4)));
-        }, mouseX, mouseY, true);
+        // two lines under the name; what does not fit is cut short with an ellipsis (the page says it whole)
+        List<String> texts = body.stream().map(Component::getString).toList();
+        List<StripLines.Line> lines = StripLines.fold(texts, STRIP_LINES, text -> Look.lines(this.font, Component.literal(text), inner).stream()
+                .map(StripLines::plain).toList(), this.font::width, inner);
+        for (int row = 0; row < lines.size(); row++) {
+            g.text(this.font, lines.get(row).words(), left, y + 15 + row * 10, colors.get(lines.get(row).text()), false);
+        }
     }
 
     /** How a quest repeats, as its page says it before it is claimed. */
