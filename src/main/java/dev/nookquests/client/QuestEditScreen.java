@@ -618,7 +618,7 @@ final class QuestEditScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
-        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        int mouseX = Look.pointerX(g), mouseY = Look.pointerY(g);
         float a = g.partialTicks();
         if (this.focusSearch && this.search != null) {
             this.focusSearch = false;

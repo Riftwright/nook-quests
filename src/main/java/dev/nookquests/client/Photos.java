@@ -99,6 +99,11 @@ public final class Photos {
         }
     }
 
+    /** Whether a picture waits to be taken: a toast let in now would come over it. */
+    static boolean waiting() {
+        return !PENDING.isEmpty();
+    }
+
     /** Each tick: a picture waiting is taken once the screen has been closed a moment. */
     static void tick() {
         Minecraft minecraft = Minecraft.getInstance();

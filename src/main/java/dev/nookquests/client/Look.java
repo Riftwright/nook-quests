@@ -23,6 +23,19 @@ import net.minecraft.util.FormattedCharSequence;
 final class Look {
     private Look() {}
 
+    /**
+     * Where the pointer is, for the book's own hovering: nowhere (-1) after a key was the last input. 26.4 hides the
+     * cursor when a key is pressed in a screen and lights no widget under it; the book's own map, list and page do the
+     * same, or a quest under the hidden cursor would stay lit with its tooltip.
+     */
+    static int pointerX(GuiGraphicsExtractor g) {
+        return net.minecraft.client.Minecraft.getInstance().getLastInputType().isKeyboard() ? -1 : g.mouseX();
+    }
+
+    static int pointerY(GuiGraphicsExtractor g) {
+        return net.minecraft.client.Minecraft.getInstance().getLastInputType().isKeyboard() ? -1 : g.mouseY();
+    }
+
     static final Identifier STEEL = NookQuests.id("textures/gui/steel.png");
     static final Identifier ICONS = NookQuests.id("textures/gui/icons.png");
     private static final int STEEL_SIZE = 64;

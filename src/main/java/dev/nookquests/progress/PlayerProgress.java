@@ -54,7 +54,7 @@ public final class PlayerProgress {
     ).apply(i, PlayerProgress::new));
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, NookQuests.MODID);
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, NookQuests.MODID);
     public static final Supplier<AttachmentType<PlayerProgress>> TYPE = ATTACHMENT_TYPES.register("progress",
             () -> AttachmentType.builder(PlayerProgress::new).serialize(CODEC).copyOnDeath().build());
 

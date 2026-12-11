@@ -1,0 +1,11 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Read again",
+  "repeat": true,
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1
+    }
+  ]
+}

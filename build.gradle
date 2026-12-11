@@ -25,13 +25,13 @@ repositories {
     }
 }
 
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
+// Nookworks' dev jar only when the agent client is what Gradle was asked to run: 26.4 runs have no classpath of their
+// own (a mod on the runtime classpath is in every run), and the tests and the plain client must run without it
+def agentRun = gradle.startParameter.taskNames.any { it.toLowerCase().contains('agentclient') }
 
 dependencies {
-    if (file('libs/nookworks-dev.jar').exists()) {
-        localRuntime files('libs/nookworks-dev.jar')
+    if (agentRun && file('libs/nookworks-dev.jar').exists()) {
+        runtimeOnly files('libs/nookworks-dev.jar')
     }
     compileOnly "mezz.jei:jei-${jei_minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${jei_minecraft_version}-neoforge-api:${jei_version}"

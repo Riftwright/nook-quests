@@ -2,9 +2,11 @@ package dev.nookquests.client;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -110,6 +112,8 @@ public final class QuestScreen extends Screen {
 
     /** The chosen quest's page, worked out once a choice. */
     private @Nullable Identifier pageOf;
+    /** The pages of quests with no tasks this book has told the server were read (quest@generation). */
+    private final Set<String> readSent = new HashSet<>();
     private final List<Component> taskLines = new ArrayList<>();
     private final List<ItemStack> rewardIcons = new ArrayList<>();
     private final List<ItemStack> choiceIcons = new ArrayList<>();
@@ -402,7 +406,7 @@ public final class QuestScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
-        int mouseX = g.mouseX(), mouseY = g.mouseY();
+        int mouseX = Look.pointerX(g), mouseY = Look.pointerY(g);
         float a = g.partialTicks();
         super.extractRenderState(g);
         this.follow();
@@ -470,7 +474,8 @@ public final class QuestScreen extends Screen {
             g.fill(this.mapX + 3, this.mapY + this.mapH - 16, this.mapX + 9 + room, this.mapY + this.mapH - 3, Look.HINT_BACK);
             Look.fitText(g, this.font, hint, this.mapX + 6, this.mapY + this.mapH - 13, room, Look.DIM);
         }
-        if (under != null && !this.dragMoved) {
+        // (none for the quest whose page is open: the page says it all, and the tooltip would lie over the book beside it)
+        if (under != null && !this.dragMoved && !under.id().equals(this.chosen)) {
             this.questTooltip(g, under, mouseX, mouseY);
         }
     }
@@ -480,7 +485,10 @@ public final class QuestScreen extends Screen {
      * left: toasts come in over the top right corner, and would lie on a button there just when it is wanted.
      */
     /** A button of the header: its words (none: the settings' gear), whether it is lit, its sign, what a press does. */
-    private record HeaderItem(Component label, boolean lit, boolean waiting, Runnable action) {}
+    private record HeaderItem(Component label, boolean lit, boolean waiting, @Nullable Runnable action) {}
+
+    /** Whether the claim-all button was shown since the book was opened: it keeps its place once its rewards are taken. */
+    private boolean claimAllSeen;
 
     private void header(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int end = this.px + this.pw - 10;
@@ -489,8 +497,12 @@ public final class QuestScreen extends Screen {
         int waiting = editMode ? 0 : ClientQuests.claimable(); // (the edit mode's buttons take the room)
         List<HeaderItem> items = new ArrayList<>();
         if (waiting > 0) {
+            this.claimAllSeen = true;
             items.add(new HeaderItem(Component.translatable("gui.nookquests.claim_all", waiting), false, false,
                     () -> ClientPacketDistributor.sendToServer(new Network.Claim(Optional.empty()))));
+        } else if (this.claimAllSeen && !editMode) {
+            // claimed: the button stays, unlit, till the book is closed, so the others do not slide under the mouse
+            items.add(new HeaderItem(Component.translatable("gui.nookquests.claim_all", 0), false, false, null));
         }
         if (!editMode) {
             // the team's button: lit while an invite waits
@@ -556,20 +568,23 @@ public final class QuestScreen extends Screen {
         for (int i = 0; i < items.size(); i++) {
             HeaderItem item = items.get(i);
             int w = widths[i];
-            boolean over = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 14;
-            Look.button(g, x, y, w, 14, over || item.lit(), true);
+            boolean enabled = item.action() != null;
+            boolean over = enabled && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 14;
+            Look.button(g, x, y, w, 14, over || item.lit(), enabled);
             if (item.label().getString().isEmpty()) {
                 Look.gearSign(g, x + 3, y + 3, over ? Look.TEXT_HOVER : Look.BRASS_LIT);
                 if (over) {
                     g.setTooltipForNextFrame(this.font, Component.translatable("gui.nookquests.settings"), mouseX, mouseY);
                 }
-            } else if (Look.fitText(g, this.font, item.label(), x + 6, y + 3, w - 12, over ? Look.TEXT_HOVER : Look.TEXT) && over) {
+            } else if (Look.fitText(g, this.font, item.label(), x + 6, y + 3, w - 12, !enabled ? Look.DIM : over ? Look.TEXT_HOVER : Look.TEXT) && over) {
                 g.setTooltipForNextFrame(this.font, item.label(), mouseX, mouseY);
             }
             if (item.waiting()) {
                 Look.sign(g, Look.Sign.WAITING, x + w - 5, y - 3);
             }
-            this.hits.add(new Hit(x, y, w, 14, item.action()));
+            if (enabled) {
+                this.hits.add(new Hit(x, y, w, 14, item.action()));
+            }
             x += w + gap;
         }
     }
@@ -1273,6 +1288,15 @@ public final class QuestScreen extends Screen {
         }
         QuestState state = ClientQuests.state(quest);
         Status status = state.status();
+        if (quest.tasks().isEmpty() && quest.hasRewards() && !editMode) {
+            String read = quest.id() + "@" + ClientQuests.generation();
+            if (status != Status.OPEN) {
+                this.readSent.remove(read); // done, waiting, or failed: open again (a repeat, a reset), it is read again
+            } else if (this.readSent.add(read)) {
+                // nothing to do but read it: its page is open, so it is read
+                ClientPacketDistributor.sendToServer(new Network.Press(quest.id(), Network.Press.READ, ClientQuests.generation()));
+            }
+        }
         int w = this.pageWidth();
         int x = this.mapX + this.mapW - w;
         int y = this.mapY;

@@ -97,6 +97,9 @@ QUESTS = {
     # a field of a later version: read past
     "first/unknown_field": {"title": "From the future", "tasks": [{"type": "check"}], "a_field_of_a_later_version": {"x": 1}},
     "first/no_tasks": {"title": "Nothing to do", "requires": ["first/log"]},
+    # nothing to do but read it, and a reward: done once its page is opened
+    "first/read_page": {"title": "Read this first", "description": "A page to read.", "requires": ["first/log"],
+                        "rewards": [give("minecraft:bread", 2)]},
     # fields misspelled: read past by the game's readers (the count is 1, the reward nothing), named in the log by ours
     "first/misspelled": {"title": "Misspelled", "tasks": [{"type": "item", "item": "minecraft:feather", "cout": 8}],
                        "rewards": [{"type": "xp", "pionts": 5}]},
@@ -211,6 +214,8 @@ QUESTS = {
     "play/team_jumps": {"title": "Five jumps from now", "tasks": [{"type": "stat", "stat": "minecraft:custom", "of": "minecraft:jump", "count": 5,
                                                               "since_open": True}]},
     "play/at_once": {"title": "Again at once", "repeat": True, "tasks": [{"type": "check"}], "rewards": [{"type": "xp", "points": 1}]},
+    # a page to read again each round
+    "play/read_again": {"title": "Read again", "repeat": True, "rewards": [{"type": "xp", "points": 1}]},
 }
 
 # a quest of another chapter shown on a map as well

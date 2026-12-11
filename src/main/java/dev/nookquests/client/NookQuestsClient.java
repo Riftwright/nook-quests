@@ -16,10 +16,10 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.CustomizeHudOverlayEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -45,19 +45,24 @@ public final class NookQuestsClient {
         Network.saidShown = ClientQuests::saidArrived;
         Network.unusedShown = ClientQuests::unusedArrived;
         Things.worded = OwnLanguage::has;
-        modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, Tracking.LAYER, g -> Tracking.render(g)));
+        modEventBus.addListener((RegisterHudLayersEvent event) -> event.registerAbove(VanillaHudLayers.BOSS_OVERLAY, Tracking.LAYER, g -> Tracking.render(g)));
         NeoForge.EVENT_BUS.addListener(ItemUses::onTooltip);
-        NeoForge.EVENT_BUS.addListener((CustomizeGuiOverlayEvent.BossEventProgress event) -> Tracking.bossShown = true);
+        NeoForge.EVENT_BUS.addListener((CustomizeHudOverlayEvent.BossEventProgress event) -> Tracking.bossShown = true);
         modEventBus.addListener((RegisterKeyMappingsEvent event) -> event.register(OPEN));
         modEventBus.addListener((AddClientReloadListenersEvent event) -> event.addListener(Theme.ID, new Theme()));
         NeoForge.EVENT_BUS.addListener(NookQuestsClient::onTick);
         NeoForge.EVENT_BUS.addListener(NookQuestsClient::onScreenInit);
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ClientQuests.clear());
+        NeoForge.EVENT_BUS.addListener(HeldToasts::onAdd);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
+            ClientQuests.clear();
+            HeldToasts.clear();
+        });
     }
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         Photos.tick();
+        HeldToasts.tick(minecraft);
         while (OPEN.consumeClick()) {
             if (minecraft.player != null && minecraft.gui.screen() == null) {
                 minecraft.gui.setScreen(new QuestScreen());

@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.0 for Minecraft 26.4 (beta)
+
+For Minecraft 26.4 on NeoForge 26.4.0.16-beta or later (`nookquests-1.3.0-mc26.4.jar`). A beta because NeoForge's 26.4
+is. The same as 1.3.0 for 26.3. Needs the same version on the server and on the clients: the network's version is
+raised, and a 1.2.0.1 client shows no book on a 1.3.0 server.
+- A quest with no tasks and a reward is done once its page is opened in the book, no longer as soon as it opens: a
+  pack's opening pages are read before their rewards are taken. One with no rewards is still done as it opens (it
+  joins quests). A quest of this kind done and claimed in an older version stays so.
+- Toasts that come while the book is open (a quest done, a recipe unlocked) wait until it is closed and the world is in
+  view again: they no longer lie over the book's buttons at the top right.
+- After "Claim all", its button stays in its place, unlit, until the book is closed: the buttons beside it no longer
+  slide under the mouse.
+- On the map, the quest whose page is open shows no tooltip: the page says it, and the tooltip lay over the book.
+
+## 1.2.0.1 for Minecraft 26.4 (beta)
+
+For Minecraft 26.4 on NeoForge 26.4.0.16-beta or later (`nookquests-1.2.0.1-mc26.4.jar`). A beta because NeoForge's 26.4
+is. Minecraft 26.3 has no 1.2.0.1: nothing changed there.
+- Starts on NeoForge 26.4.0.6-beta and later. 1.2.0's 26.4 file stops the game on the client while mods load there (a dedicated server is not touched): NeoForge renamed
+  the HUD's layers, which the book's tracker is drawn on.
+- After a key is pressed in the book, its map, chapter list and page no longer light the quest under the hidden
+  cursor or show its tooltip, as 26.4's own buttons do; moving the mouse brings it back.
+- WRITING_QUESTS.md gives 26.4's pack formats (data 129, resource 104) beside 26.3's.
+- Quest files, saves and settings are the same as 1.2.0's.
+
 ## 1.2.0 for Minecraft 26.4 (beta)
 
 The same as 1.2.0, for Minecraft 26.4 on NeoForge 26.4.0.0-beta or later (`nookquests-1.2.0-mc26.4.jar`). A beta
