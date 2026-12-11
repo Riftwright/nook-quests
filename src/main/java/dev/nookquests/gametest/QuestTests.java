@@ -1431,6 +1431,19 @@ final class QuestTests {
             }
         });
 
+        test("the_strip_over_the_map_shows_two_lines_and_says_when_there_is_more", helper -> {
+            java.util.function.Function<String, List<String>> wrap = text -> List.of(CjkLines.wrap(text, 6, String::length).split("\n"));
+            List<dev.nookquests.client.StripLines.Line> lines = dev.nookquests.client.StripLines.fold(List.of("先に達成：鉄", "強化機械シャーシで作る機械を使いこなします。"),
+                    2, wrap, String::length, 6);
+            check(helper, lines.size() == 2, "two rows: " + lines);
+            check(helper, lines.get(0).text() == 0 && lines.get(0).words().equals("先に達成：鉄"), "the first text first: " + lines);
+            check(helper, lines.get(1).text() == 1 && lines.get(1).words().endsWith(dev.nookquests.client.StripLines.ELLIPSIS)
+                    && lines.get(1).words().length() <= 6, "the second cut short, an ellipsis at its end, within the width: " + lines);
+            List<dev.nookquests.client.StripLines.Line> few = dev.nookquests.client.StripLines.fold(List.of("短い"), 2, wrap, String::length, 6);
+            check(helper, few.size() == 1 && few.getFirst().words().equals("短い"), "what fits is shown as it is, no ellipsis: " + few);
+            check(helper, dev.nookquests.client.StripLines.fold(List.of(), 2, wrap, String::length, 6).isEmpty(), "nothing: no lines");
+        });
+
         test("japanese_dashes_stay_on_one_line", helper -> {
             String wrapped = CjkLines.wrap("ああ――いい", 3, String::length);
             for (String line : wrapped.split("\n")) {

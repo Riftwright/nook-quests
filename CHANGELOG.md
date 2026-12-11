@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1 for Minecraft 26.4 (beta)
+
+For Minecraft 26.4 on NeoForge 26.4.0.16-beta or later (`nookquests-1.3.1-mc26.4.jar`). A beta because NeoForge's
+26.4 is. The same as 1.3.1 for 26.3. Only the book's screen changed: the network is as in 1.3.0, and quest files,
+saves and settings are read as before.
+- No tooltips over the book's map or its chapter list any more: a strip of its own over the map says what the pointer
+  is on - a quest (its name, its state, what it still waits for, its description), else a chapter of the list (its
+  whole name and description), else the chapter open. Item names on a page keep their tooltips.
+
 ## 1.3.0 for Minecraft 26.4 (beta)
 
 For Minecraft 26.4 on NeoForge 26.4.0.16-beta or later (`nookquests-1.3.0-mc26.4.jar`). A beta because NeoForge's 26.4

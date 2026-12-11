@@ -61,6 +61,10 @@ TEXTS = {
     "gui.nookquests.from_chapter": ["From the chapter %s (click to go)", "%s の章のクエスト（クリックで移動）", "来自章节：%s（点击前往）",
                                     "來自章節：%s（點擊前往）", "%s 장의 퀘스트 (클릭하면 이동)", "Del capítulo %s (clic para ir)",
                                     "Из главы «%s» (нажмите, чтобы перейти)", "Do capítulo %s (clique para ir)"],
+    # the strip over the map: a quest's state beside its name, a list of quests, a heading and what follows it
+    "gui.nookquests.strip.side": ["%s - %s", "%s・%s", "%s・%s", "%s・%s", "%s · %s", "%s - %s", "%s — %s", "%s - %s"],
+    "gui.nookquests.strip.list": ["%s, %s", "%s、%s", "%s、%s", "%s、%s", "%s, %s", "%s, %s", "%s, %s", "%s, %s"],
+    "gui.nookquests.strip.then": ["%s %s", "%s%s", "%s%s", "%s%s", "%s %s", "%s %s", "%s %s", "%s %s"],
     "gui.nookquests.optional": ["Optional", "任意のクエスト", "可选任务", "可選任務", "선택 퀘스트", "Opcional", "Необязательное", "Opcional"],
     "gui.nookquests.repeats.at_once": ["Can be done again as soon as it is claimed", "受け取るとすぐ、もう一度できます",
                                        "领取后即可再次完成", "領取後即可再次完成", "받으면 바로 다시 할 수 있습니다",
