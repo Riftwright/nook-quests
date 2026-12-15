@@ -51,6 +51,9 @@ public final class ClientQuests {
     private static Map<Identifier, List<QuestNotes.Note>> notes = Map.of();
     /** The advancements no quest uses, as the server last said (null: not asked, or not answered yet). */
     private static @Nullable List<Network.Unused> unused;
+    /** What the editor's form asked the names of ({@link #askNames}); the answer is of the same kind as {@link #unused}'s. */
+    private static @Nullable List<Network.Unused> names;
+    private static boolean namesAsked;
 
     static void bookArrived(Network.Book payload) {
         sent = payload.data();
@@ -120,8 +123,23 @@ public final class ClientQuests {
         return CHECKED.get(quest + "#" + task);
     }
 
+    /** Asks the server for its advancements or structures ({@code action} of Network.Act): {@link #names} is null until it answers. */
+    static void askNames(int action) {
+        names = null;
+        namesAsked = true;
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new Network.Act(action, dev.nookquests.NookQuests.id("book"), "", generation()));
+    }
+
+    static @Nullable List<Network.Unused> names() {
+        return names;
+    }
+
     static void unusedArrived(Network.UnusedList payload) {
-        unused = new ArrayList<>(payload.advancements());
+        if (namesAsked) {
+            names = List.copyOf(payload.advancements());
+        } else {
+            unused = new ArrayList<>(payload.advancements());
+        }
     }
 
     /** The advancements no quest uses, as last told; null while asked and not answered. */
@@ -132,6 +150,7 @@ public final class ClientQuests {
     /** The list asked for again: null until the server answers. */
     static void forgetUnused() {
         unused = null;
+        namesAsked = false;
     }
 
     /**
@@ -240,7 +259,12 @@ public final class ClientQuests {
             Photos.done(doneNow); // (before the toast comes over the picture)
         }
         if (!told.isEmpty()) {
-            minecraft.gui.toastManager().addToast(QuestToast.done(told));
+            QuestToast shown = minecraft.gui.toastManager().getToast(QuestToast.class, QuestToast.DONE);
+            if (shown != null) {
+                shown.add(told);
+            } else {
+                minecraft.gui.toastManager().addToast(QuestToast.done(told));
+            }
         }
         for (Network.Notice notice : payload.notices()) {
             BookData.QuestEntry quest = quests.get(notice.quest());

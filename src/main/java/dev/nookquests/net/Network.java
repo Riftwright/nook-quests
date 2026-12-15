@@ -38,12 +38,13 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  *
  * <p>The channel is optional: a player without the mod can join a server that has it (and has no book), and the other
  * way round. Its version is {@link #VERSION}: a change to what a payload holds, or to what the server reads in it, raises
- * it (6: a {@link Press} of {@link Press#READ}, without which a quest of nothing to do would never be done).
+ * it (6: a {@link Press} of {@link Press#READ}, without which a quest of nothing to do would never be done;
+ * 7: the editor's {@link Act#ADVANCEMENTS}, {@link Act#STRUCTURES} and {@link dev.nookquests.Editing#CREATE}, which an older server leaves unanswered).
  */
 public final class Network {
     private Network() {}
 
-    public static final String VERSION = "6";
+    public static final String VERSION = "7";
 
     /**
      * The book, sent as the data it is written in (so a new kind of task or reward needs no wire format of its own), and
@@ -233,6 +234,9 @@ public final class Network {
         public static final int NOTE_REMOVE = 2;
         public static final int NOTE_DONE = 3;
         public static final int UNUSED = 4;
+        /** Every advancement with a display, every structure: what the editor's form chooses from. Answered as {@link #UNUSED} is. */
+        public static final int ADVANCEMENTS = 5;
+        public static final int STRUCTURES = 6;
         public static final StreamCodec<ByteBuf, Act> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Act::action, Identifier.STREAM_CODEC, Act::quest, ByteBufCodecs.stringUtf8(QuestNotes.LONGEST), Act::text,
                 ByteBufCodecs.VAR_INT, Act::generation, Act::new);
@@ -357,6 +361,7 @@ public final class Network {
                     case Act.START -> Tracker.start(player, payload.quest(), payload.generation());
                     case Act.NOTE_ADD, Act.NOTE_REMOVE, Act.NOTE_DONE -> QuestNotes.ask(player, payload.action(), payload.quest(), payload.text());
                     case Act.UNUSED -> Editing.unused(player);
+                    case Act.ADVANCEMENTS, Act.STRUCTURES -> Editing.names(player, payload.action() == Act.STRUCTURES);
                     default -> {}
                 }
             }

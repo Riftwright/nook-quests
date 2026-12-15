@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.4.0 for Minecraft 26.3
+
+For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Needs the same version on the server and on the clients: the
+network's version is raised, and a 1.3.1 client shows no book on a 1.4.0 server. Quest files, saves and settings are
+read as before.
+- Quests done one after another are told on one notice that grows, not on one each; a quest whose reward was claimed in
+  the book already is not announced again when the book is closed.
+- The book opens with the chapter last read in sight in the chapter list; going to a quest from the search, or from a
+  link to its own chapter, brings the map to it.
+- A quest's page no longer says what its button, its boxes or its "First:" line say already ("In progress", "Done - a
+  reward is waiting"...), and the hint on moving the map shows only where the chapter does not fit.
+- The editor asks "Changes not saved" only when something changed (looking at the Rewards tab was enough); Save is lit
+  while there is something to save; a Shift-click on Shape, Size and the like steps back; the buttons keep clear of the
+  line of errors in a small window. The map says why a change was not made.
+- A settings screen of the mod's own, the same as Nookworks': the settings in four groups (while playing, in the book, the
+  quest rules, making a book), a search, what each does under the list. NeoForge's list is a button away.
+- Japanese: no spaces around names put into a line; the words of the settings are those of Nookworks' screen.
+- The editor asks for a new quest's name and its file's before it makes it; one Undo takes it back whole.
+- The editor's form makes and changes 14 kinds of task, not three: get, hand in or craft an item, mine a block, defeat a
+  mob, earn an advancement, use or look at a block or a mob, go to a biome, a structure or a dimension, tick a box. Each
+  task's line is shown as the book writes it.
+- Fixed: a new quest made in the editor was put on top of the quest in the middle of the map and hid it, or hid under it.
+  It takes the nearest free place.
+- Fixed: a join begun with Shift and left took the next quest joined anywhere; opening a quest ends it.
+- Fixed: a new quest made in the editor could, seldom, take the place of one made before.
+- Fixed: joining two quests in a ring took both out of the book; the editor now refuses it.
+- Fixed: moving or editing a quest whose reward is enchanted (an enchanted book) lost that reward. In a chapter laid out
+  by the mod, moving one quest did this to the whole chapter. Such rewards come back with this version.
+- Fixed: leaving a team reopened the quests a teammate's advancement had done.
+- Fixed: a road taken that a later version of a pack takes out of the book kept the other roads of its branch closed.
+- Fixed: `/nookquests complete` on a repeating quest with no reward kept it from ever opening again.
+- Fixed: a quest reset for a team could pay its reward twice to players who then changed teams.
+- Fixed: an edit or notes file with a mistake made by hand was written over by the next change in the game: it is kept
+  beside the new one as `.broken`. Both are now written whole or not at all. A teammate who quits shows as away at once.
+- WRITING_QUESTS.md begins with a first chapter in three files, and says how to put a book in a modpack with no other mod.
+
 ## 1.3.1 for Minecraft 26.3
 
 For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Only the book's screen changed: the network is as in 1.3.0, and

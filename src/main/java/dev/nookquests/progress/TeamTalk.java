@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What a player asks of teams from the book ({@link Network.TeamAsk}), and what each player is shown of theirs
@@ -114,6 +115,11 @@ public final class TeamTalk {
 
     /** What {@code player} is shown of their team and their invites. */
     public static Network.TeamView view(ServerPlayer player) {
+        return view(player, null);
+    }
+
+    /** The same, with {@code leaving} already away: the game has a player who quits on its list a moment longer. */
+    private static Network.TeamView view(ServerPlayer player, @Nullable UUID leaving) {
         MinecraftServer server = player.level().getServer();
         Teams teams = Teams.of(server);
         Teams.Team team = teams.teamOf(player.getUUID());
@@ -121,7 +127,7 @@ public final class TeamTalk {
         if (team != null) {
             for (UUID member : team.members()) {
                 ServerPlayer online = server.getPlayerList().getPlayer(member);
-                members.add(new Network.Member(member, online != null ? online.getGameProfile().name() : team.name(member), online != null,
+                members.add(new Network.Member(member, online != null ? online.getGameProfile().name() : team.name(member), online != null && !member.equals(leaving),
                         Optional.ofNullable(teams.working(member))));
             }
         }
@@ -147,8 +153,7 @@ public final class TeamTalk {
 
     public static void onLogOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            MinecraftServer server = player.level().getServer();
-            server.execute(() -> showTeam(player, false)); // once they are off the list of players
+            showTeam(player, false);
         }
     }
 
@@ -169,7 +174,7 @@ public final class TeamTalk {
         for (UUID member : team.members()) {
             ServerPlayer other = server.getPlayerList().getPlayer(member);
             if (other != null && other != player) {
-                show(other);
+                Network.send(other, view(other, self ? null : player.getUUID()));
             }
         }
     }

@@ -82,6 +82,8 @@ public final class QuestNotes {
 
     private static @Nullable Map<Identifier, List<Note>> notes;
     private static @Nullable Path readFrom;
+    /** The quests whose notes' file could not be read, or not whole: set aside before it is written again. */
+    private static final java.util.Set<Identifier> BROKEN = new java.util.HashSet<>();
 
     public static Path root(MinecraftServer server) {
         return server.getServerDirectory().resolve("nookquests").resolve("notes");
@@ -104,6 +106,7 @@ public final class QuestNotes {
 
     private static Map<Identifier, List<Note>> read(Path root) {
         Map<Identifier, List<Note>> read = new TreeMap<>();
+        BROKEN.clear();
         if (!Files.isDirectory(root)) {
             return read;
         }
@@ -122,10 +125,13 @@ public final class QuestNotes {
                 }
                 try {
                     JsonElement json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-                    Note.FILE.parse(JsonOps.INSTANCE, json).resultOrPartial(error -> NookQuests.LOGGER.warn("Notes of {} could not be read: {}", id, error))
-                            .ifPresent(list -> read.put(id, new ArrayList<>(list.stream().map(Note::fitted).toList())));
+                    Note.FILE.parse(JsonOps.INSTANCE, json).resultOrPartial(error -> {
+                        NookQuests.LOGGER.warn("Notes of {} could not be read: {}", id, error);
+                        BROKEN.add(id);
+                    }).ifPresent(list -> read.put(id, new ArrayList<>(list)));
                 } catch (IOException | RuntimeException e) {
                     NookQuests.LOGGER.warn("Notes of {} could not be read", id, e);
+                    BROKEN.add(id);
                 }
             }
         } catch (IOException e) {
@@ -145,13 +151,16 @@ public final class QuestNotes {
         if (file == null) {
             throw new IOException("Not a place for notes: " + quest);
         }
+        if (BROKEN.contains(quest)) {
+            KeptFile.setAside(file);
+            BROKEN.remove(quest);
+        }
         if (list.isEmpty()) {
             Files.deleteIfExists(file);
             return;
         }
-        Files.createDirectories(file.getParent());
         JsonElement json = Note.FILE.encodeStart(JsonOps.INSTANCE, list).getOrThrow();
-        Files.writeString(file, GSON.toJson(json) + "\n", StandardCharsets.UTF_8);
+        KeptFile.write(file, GSON.toJson(json) + "\n");
     }
 
     /** Whether {@code player} sees and sticks notes: the rule on, and they may edit the book. */
@@ -193,7 +202,7 @@ public final class QuestNotes {
                     return false;
                 }
                 // the note pressed, still at that place: a second press of a note gone (a double click) takes no other
-                if (index < 0 || index >= list.size() || !Note.named(index, list.get(index)).equals(text)) {
+                if (index < 0 || index >= list.size() || !Note.named(index, list.get(index).fitted()).equals(text)) {
                     return false;
                 }
                 if (action == Network.Act.NOTE_REMOVE) {
@@ -231,7 +240,9 @@ public final class QuestNotes {
     /** {@code player} is sent the notes, if they see them. */
     public static void send(ServerPlayer player) {
         if (shownTo(player)) {
-            Network.send(player, new Network.Notes(new HashMap<>(all(root(player.level().getServer())))));
+            Map<Identifier, List<Note>> sent = new HashMap<>();
+            all(root(player.level().getServer())).forEach((quest, list) -> sent.put(quest, list.stream().map(Note::fitted).toList()));
+            Network.send(player, new Network.Notes(sent)); // (cut to what goes over the wire here only: the files keep the whole)
         }
     }
 }

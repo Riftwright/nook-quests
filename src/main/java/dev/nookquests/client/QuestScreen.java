@@ -90,6 +90,8 @@ public final class QuestScreen extends Screen {
     private float viewY;
     private int zoom = 2;
     private int listScroll;
+    /** The chapter shown has changed: the list scrolls to its row, if it is out of sight (a book opened again, a search). */
+    private boolean listToChapter;
     private int pageScroll;
     private int pageHeight;
     private int seenVersion = -1;
@@ -261,6 +263,7 @@ public final class QuestScreen extends Screen {
         if (this.chapter == null && !ClientQuests.book().chapters().isEmpty()) {
             Identifier first = lastChapter != null && this.chapterEntry(lastChapter) != null ? lastChapter : this.chapterToOpen();
             this.chapter = first;
+            this.listToChapter = true;
             this.enterChapter();
         }
         if (this.chosen != null && this.nodeOf(this.chosen) == null) { // a page lies over a map the quest is on only
@@ -302,6 +305,7 @@ public final class QuestScreen extends Screen {
         this.leaveChapter();
         this.chapter = id;
         this.chosen = null;
+        this.listToChapter = true;
         this.enterChapter();
     }
 
@@ -346,6 +350,15 @@ public final class QuestScreen extends Screen {
         return bounds;
     }
 
+    /** Whether every quest of the chapter is in the map's window: then there is nothing to move it for. */
+    private boolean allInSight() {
+        float[] bounds = this.bounds();
+        float z = ZOOMS[this.zoom];
+        float wide = this.mapW / (2 * z) - NODE / 2.0F;
+        float high = this.mapH / (2 * z) - NODE / 2.0F;
+        return bounds[0] >= this.viewX - wide && bounds[2] <= this.viewX + wide && bounds[1] >= this.viewY - high && bounds[3] <= this.viewY + high;
+    }
+
     private void choose(@Nullable Identifier quest) {
         this.chosen = quest;
         this.pageScroll = 0;
@@ -357,6 +370,13 @@ public final class QuestScreen extends Screen {
         float z = ZOOMS[this.zoom];
         float clear = this.mapW - this.pageWidth();
         float screenX = this.mapX + this.mapW / 2.0F + (entry.x() * CELL_W - this.viewX) * z;
+        float screenY = this.mapY + this.mapH / 2.0F + (entry.y() * CELL_H - this.viewY) * z;
+        if (screenX < this.mapX || screenX > this.mapX + this.mapW || screenY < this.mapY || screenY > this.mapY + this.mapH) {
+            // come to from elsewhere (the search, a link's own chapter): out of sight on this map, so the map goes to it
+            this.viewY = entry.y() * CELL_H;
+            this.viewX = entry.x() * CELL_W + (clear >= NODE ? this.pageWidth() / (2 * z) : 0);
+            return;
+        }
         if (clear >= NODE && screenX > this.mapX + clear - NODE) { // (a page over the whole map: nothing to move)
             this.viewX += (screenX - (this.mapX + clear / 2.0F)) / z;
         }
@@ -467,11 +487,21 @@ public final class QuestScreen extends Screen {
                 g.text(this.font, lines.get(i), this.mapX + 6, top + i * 9, Look.DIM, false);
             }
         } else if (editMode) {
-            // (no page in the edit mode: a click opens the editor)
+            // (no page in the edit mode: a click opens the editor) - why the server did not do what was asked, at the foot
+            Component said = ClientQuests.said(Network.Said.EDITOR);
+            if (said != null) {
+                List<FormattedCharSequence> lines = Look.lines(this.font, said, this.mapW - 12);
+                int top = this.mapY + this.mapH - 4 - lines.size() * 9;
+                g.nextStratum();
+                g.fill(this.mapX + 3, top - 3, this.mapX + this.mapW - 3, this.mapY + this.mapH - 3, Look.HINT_BACK);
+                for (int i = 0; i < lines.size(); i++) {
+                    g.text(this.font, lines.get(i), this.mapX + 6, top + i * 9, 0xFFFF6060, false);
+                }
+            }
         } else if (this.chosen != null) {
             g.nextStratum(); // over the map and its icons: the page
             this.page(g, mouseX, mouseY);
-        } else if (!mapMoved) {
+        } else if (!mapMoved && !this.allInSight()) {
             // until the map has been moved once: how it is moved, on a strip of the map's own dark so quests under it do not show through
             Component hint = Component.translatable("gui.nookquests.map_hint");
             int room = Math.min(this.font.width(hint), this.mapW - 12);
@@ -561,6 +591,9 @@ public final class QuestScreen extends Screen {
             over -= cut;
         }
         int countRoom = room - need - 10;
+        if (this.font.width(count) > countRoom) {
+            count = Component.literal(ClientQuests.done(null) + " / " + total); // the figures rather than a word cut short
+        }
         if (countRoom >= 24) {
             Look.fitText(g, this.font, count, x, this.py + 8, countRoom, Look.DIM);
             x += Math.min(this.font.width(count), countRoom) + 10;
@@ -593,31 +626,45 @@ public final class QuestScreen extends Screen {
     /** The mod's settings screen (Mods, Nook Quests): each player's extras, and the pack's rules where they may be changed. */
     private void openSettings() {
         net.neoforged.fml.ModList.get().getModContainerById(dev.nookquests.NookQuests.MODID).ifPresent(container ->
-                this.minecraft.gui.setScreen(new net.neoforged.neoforge.client.gui.ConfigurationScreen(container, this)));
+                this.minecraft.gui.setScreen(new dev.nookquests.client.settings.QuestSettingsScreen(container, this)));
     }
 
-    /** A new quest in {@code chapter}, a box to tick, named in the player's language; its editor opens on it. */
+    /** Asks for the names of a new quest in {@code chapter}, then makes it, a box to tick; its editor opens on it. */
     private void newQuest(Identifier chapter) {
-        String suffix = Long.toHexString(Double.doubleToLongBits(Math.random())).substring(0, 6);
-        Identifier id = Identifier.fromNamespaceAndPath(chapter.getNamespace(), chapter.getPath() + "/q" + suffix);
-        String language = this.minecraft.getLanguageManager().getSelected();
+        String folder = chapter.getPath() + "/";
+        this.minecraft.gui.setScreen(new NewQuestScreen(this, folder,
+                name -> ClientQuests.quest(Identifier.fromNamespaceAndPath(chapter.getNamespace(), folder + name)) != null, (title, file) -> {
+            com.google.gson.JsonArray tasks = new com.google.gson.JsonArray();
+            tasks.add(TaskForms.CHECK.make(null));
+            this.create(chapter, Identifier.fromNamespaceAndPath(chapter.getNamespace(), folder + file), title, "", tasks);
+        }));
+    }
+
+    private void create(Identifier chapter, Identifier id, String title, String icon, com.google.gson.JsonArray tasks) {
         com.google.gson.JsonObject quest = new com.google.gson.JsonObject();
         quest.addProperty("chapter", chapter.toString());
-        com.google.gson.JsonArray tasks = new com.google.gson.JsonArray();
-        com.google.gson.JsonObject check = new com.google.gson.JsonObject();
-        check.addProperty("type", "check");
-        tasks.add(check);
+        if (!icon.isEmpty()) {
+            quest.addProperty("icon", icon);
+        }
         quest.add("tasks", tasks);
-        com.google.gson.JsonObject title = new com.google.gson.JsonObject();
-        title.addProperty(language, Component.translatable("gui.nookquests.edit.new_quest").getString());
+        com.google.gson.JsonObject words = new com.google.gson.JsonObject();
+        words.addProperty(this.minecraft.getLanguageManager().getSelected(), title);
         com.google.gson.JsonObject texts = new com.google.gson.JsonObject();
-        texts.add("title", title);
+        texts.add("title", words);
         quest.add("texts", texts);
-        ClientPacketDistributor.sendToServer(new Network.EditAsk(Editing.CHANGE, "quest", id, quest.toString()));
         // where the map is looked at: in sight, whatever the chapter's layout
-        float x = Math.round(this.viewX / CELL_W * 2) / 2.0F;
-        float y = Math.round(this.viewY / CELL_H * 2) / 2.0F;
-        ClientPacketDistributor.sendToServer(new Network.EditAsk(Editing.MOVE, "quest", id, "{\"x\": " + x + ", \"y\": " + y + "}"));
+        float[] at = this.freeSpot(chapter);
+        com.google.gson.JsonArray pos = new com.google.gson.JsonArray();
+        pos.add(at[0]);
+        pos.add(at[1]);
+        quest.add("pos", pos);
+        ClientPacketDistributor.sendToServer(new Network.EditAsk(Editing.CREATE, "quest", id, quest.toString()));
+    }
+
+    /** Where a new quest goes on {@code chapter}'s map: where it is looked at, on no other quest (it hid under one there). */
+    private float[] freeSpot(Identifier chapter) {
+        return FreeSpot.near(this.viewX / CELL_W, this.viewY / CELL_H, ClientQuests.nodesIn(chapter, true).stream()
+                .map(node -> new FreeSpot.Taken(node.x(), node.y(), node.mark().size())).toList());
     }
 
     /** A button of the team's panel at {@code x, y}, as wide as its words; returns its width. */
@@ -771,8 +818,7 @@ public final class QuestScreen extends Screen {
             this.panelScroll = 0;
         }
         if (query.isEmpty()) {
-            this.wrapped(g, Component.translatable("gui.nookquests.search.about"), left, cy, inner, Look.DIM);
-            return;
+            return; // (the box says what it looks through)
         }
         if (this.found.isEmpty()) {
             this.wrapped(g, Component.translatable("gui.nookquests.search.none"), left, cy, inner, Look.DIM);
@@ -858,26 +904,10 @@ public final class QuestScreen extends Screen {
         for (int n = 2; ClientQuests.quest(id) != null; n++) { // (a quest of that name there already: another name)
             id = Identifier.fromNamespaceAndPath(chapterId.getNamespace(), path + "_" + n);
         }
-        com.google.gson.JsonObject quest = new com.google.gson.JsonObject();
-        quest.addProperty("chapter", chapterId.toString());
-        if (!one.icon().isEmpty()) {
-            quest.addProperty("icon", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(one.icon().getItem()).toString());
-        }
         com.google.gson.JsonArray tasks = new com.google.gson.JsonArray();
-        com.google.gson.JsonObject task = new com.google.gson.JsonObject();
-        task.addProperty("type", "advancement");
-        task.addProperty("advancement", one.id().toString());
-        tasks.add(task);
-        quest.add("tasks", tasks);
-        com.google.gson.JsonObject title = new com.google.gson.JsonObject();
-        title.addProperty(this.minecraft.getLanguageManager().getSelected(), one.title().getString());
-        com.google.gson.JsonObject texts = new com.google.gson.JsonObject();
-        texts.add("title", title);
-        quest.add("texts", texts);
-        ClientPacketDistributor.sendToServer(new Network.EditAsk(Editing.CHANGE, "quest", id, quest.toString()));
-        float x = Math.round(this.viewX / CELL_W * 2) / 2.0F;
-        float y = Math.round(this.viewY / CELL_H * 2) / 2.0F;
-        ClientPacketDistributor.sendToServer(new Network.EditAsk(Editing.MOVE, "quest", id, "{\"x\": " + x + ", \"y\": " + y + "}"));
+        tasks.add(TaskForms.ADVANCEMENT.make(one.id()));
+        this.create(chapterId, id, one.title().getString(), one.icon().isEmpty() ? ""
+                : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(one.icon().getItem()).toString(), tasks);
     }
 
     /** What the chapter shown gives, all its quests' rewards added up: items, experience, loot rolls, commands. */
@@ -943,6 +973,22 @@ public final class QuestScreen extends Screen {
         int headings = (int) chapters.stream().map(BookData.ChapterEntry::group).filter(Optional::isPresent).distinct().count();
         int listContent = chapters.size() * ROW + headings * HEADING + 4;
         boolean listTall = listContent > this.listH;
+        if (this.listToChapter) {
+            this.listToChapter = false;
+            int at = 2;
+            Optional<Identifier> over = Optional.empty();
+            for (BookData.ChapterEntry entry : chapters) {
+                boolean heads = entry.group().isPresent() && !entry.group().equals(over);
+                int from = at; // (with its group's name, if it is the first under it)
+                at += heads ? HEADING : 0;
+                over = heads ? entry.group() : over;
+                if (entry.id().equals(this.chapter)) {
+                    this.listScroll = from < this.listScroll + 2 ? from - 2 : Math.max(this.listScroll, at + ROW + 2 - this.listH);
+                    break;
+                }
+                at += ROW;
+            }
+        }
         this.listScroll = Math.clamp(this.listScroll, 0, Math.max(0, listContent - this.listH));
         if (!signs) {
             Look.bay(g, this.listX, this.listY, this.listW, this.listH);
@@ -1401,12 +1447,17 @@ public final class QuestScreen extends Screen {
             cy += 17;
         }
 
-        cy = this.wrapped(g, statusLine(status), left, cy, inner, switch (status) {
-            case LOCKED, CLOSED, UNFOUND -> Look.DIM;
-            case OPEN, WAITING -> Look.TEXT;
-            case COMPLETE -> Look.TITLE;
-            case CLAIMED -> Look.GOOD;
-        });
+        // the state, where nothing else on the page says it: the claim button does (lit, or "Claimed"), and so do the
+        // quests it still waits for, the start button, and the boxes to tick of a quest under way
+        boolean told = switch (status) {
+            case OPEN, WAITING -> true;
+            case COMPLETE, CLAIMED -> quest.hasRewards();
+            case LOCKED -> !this.stillRequired(quest).isEmpty();
+            case CLOSED, UNFOUND -> false;
+        };
+        if (!told) {
+            cy = this.wrapped(g, statusLine(status), left, cy, inner, status.done() ? Look.GOOD : Look.DIM);
+        }
         if (quest.mark().optional()) {
             cy = this.wrapped(g, Component.translatable("gui.nookquests.optional"), left, cy, inner, Look.DIM);
         }
@@ -1467,7 +1518,7 @@ public final class QuestScreen extends Screen {
             }
         }
         if (!quest.description().getString().isEmpty()) {
-            cy = this.wrapped(g, quest.description(), left, cy + 4, inner, Look.TEXT);
+            cy = this.wrapped(g, quest.description(), left, cy + (cy == top - this.pageScroll ? 0 : 4), inner, Look.TEXT);
         }
         Photos.Shown photo = status.done() ? Photos.of(quest.id()) : null;
         if (photo != null) {
@@ -1526,9 +1577,9 @@ public final class QuestScreen extends Screen {
                     int hitTop = Math.max(cy, top);
                     this.hits.add(new Hit(left - 2, hitTop, inner + 4, Math.min(cy + rowH, bottom) - hitTop,
                             () -> ClientPacketDistributor.sendToServer(new Network.Press(id, task1, ClientQuests.generation()))));
-                    if (over) {
-                        g.setTooltipForNextFrame(this.font, Component.translatable(task instanceof PlayTasks.Submit ? "gui.nookquests.submit" : task instanceof PlayTasks.Nearby ? "gui.nookquests.check_around" : "gui.nookquests.tick"),
-                                mouseX, mouseY);
+                    if (over && (task instanceof PlayTasks.Submit || task instanceof PlayTasks.Nearby)) { // (a box to tick says so itself)
+                        g.setTooltipForNextFrame(this.font, Component.translatable(task instanceof PlayTasks.Submit ? "gui.nookquests.submit"
+                                : "gui.nookquests.check_around"), mouseX, mouseY);
                     }
                 }
                 cy += rowH + 2;
@@ -1830,6 +1881,7 @@ public final class QuestScreen extends Screen {
                     this.linkFrom = null;
                 }
             } else if (node != null) {
+                this.linkFrom = null; // (a join begun and left: the next one starts anew)
                 ClientPacketDistributor.sendToServer(new Network.EditAsk(Network.EditAsk.OPEN, "quest", node.quest().id(), ""));
             }
             this.moving = false;

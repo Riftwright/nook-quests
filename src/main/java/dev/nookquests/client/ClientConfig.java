@@ -1,17 +1,24 @@
 package dev.nookquests.client;
 
+import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.TranslatableEnum;
 
 /** A player's own settings (config/nookquests-client.toml, and the mod's settings screen). */
 public final class ClientConfig {
     private ClientConfig() {}
 
     /** When a quest done is announced with a toast of the book's own. */
-    public enum Toasts {
+    public enum Toasts implements TranslatableEnum {
         /** Unless the game announces the same deed: an advancement of the quest's own that shows its toast. */
         AUTO,
         ALWAYS,
-        NEVER
+        NEVER;
+
+        @Override
+        public Component getTranslatedName() {
+            return Component.translatable("nookquests.configuration.toasts." + this.name().toLowerCase(java.util.Locale.ROOT));
+        }
     }
 
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();

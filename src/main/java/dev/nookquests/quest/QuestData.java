@@ -130,10 +130,11 @@ public final class QuestData {
             remarks.add(line);
             NookQuests.LOGGER.warn(line);
         };
-        return ServerBook.build(server, edits.apply("group", groups, rawGroups, Group.CODEC, remark),
-                edits.apply("chapter", chapters, rawChapters, Chapter.CODEC, remark),
-                edits.apply("quest", quests, rawQuests, Quest.CODEC, remark), unreadRequires,
-                edits.apply("link", links, rawLinks, Link.CODEC, remark), edits::texts, remarks);
+        var ops = server.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        return ServerBook.build(server, edits.apply("group", groups, rawGroups, Group.CODEC, ops, remark),
+                edits.apply("chapter", chapters, rawChapters, Chapter.CODEC, ops, remark),
+                edits.apply("quest", quests, rawQuests, Quest.CODEC, ops, remark), unreadRequires,
+                edits.apply("link", links, rawLinks, Link.CODEC, ops, remark), edits::texts, remarks);
     }
 
     /** What the last load found odd in the files it read: a line each, as the log has them. */

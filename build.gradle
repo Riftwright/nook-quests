@@ -10,6 +10,10 @@ base {
     archivesName = mod_id
 }
 
+tasks.named('jar') {
+    archiveFileName = "${mod_id}-${mod_version}${project.findProperty('jar_suffix') ?: ''}.jar"
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
@@ -21,7 +25,14 @@ repositories {
     }
 }
 
+// Nookworks' dev jar only when the agent client is what Gradle was asked to run: 26.4 runs have no classpath of their
+// own (a mod on the runtime classpath is in every run), and the tests and the plain client must run without it
+def agentRun = gradle.startParameter.taskNames.any { it.toLowerCase().contains('agentclient') }
+
 dependencies {
+    if (agentRun && file('libs/nookworks-dev.jar').exists()) {
+        runtimeOnly files('libs/nookworks-dev.jar')
+    }
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }
@@ -35,6 +46,20 @@ neoForge {
             client()
             gameDirectory = project.file('run')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        // A client an agent drives (tools/mcwin.ps1), through Nookworks' input bridge: Nookworks is in this run only
+        // (libs/nookworks-dev.jar, tools/nookworks_dev_jar.py), never compiled against nor named in mods.toml
+        agentClient {
+            client()
+            gameDirectory = project.file('run-agent')
+            programArguments.addAll '--quickPlaySingleplayer', project.findProperty('agentWorld') ?: 'Nookworks Test'
+            systemProperty 'nookworks.agentInput', 'true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.warnings.logofile.hide', 'true'
+            if (project.hasProperty('agentWindow')) {
+                def size = project.property('agentWindow').toString().split('x')
+                programArguments.addAll '--width', size[0], '--height', size[1]
+            }
         }
         gameTestServer {
             type = "gameTestServer"

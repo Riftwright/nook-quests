@@ -1,0 +1,12 @@
+{
+  "chapter": "nookquests_test:play",
+  "title": "Done again, for nothing",
+  "repeat": {
+    "after": "1h"
+  },
+  "tasks": [
+    {
+      "type": "check"
+    }
+  ]
+}

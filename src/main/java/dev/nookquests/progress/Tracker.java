@@ -106,7 +106,27 @@ public final class Tracker {
                 BookData.QuestEntry entry = book.quest(quest);
                 return entry != null && entry.rules().timeLimit().isPresent() && entry.rules().timeLimit().get().over(server, startedAt);
             }
+
+            @Override
+            public boolean repeats(Identifier quest) {
+                BookData.QuestEntry entry = book.quest(quest);
+                return entry == null || entry.repeat().isPresent();
+            }
         };
+    }
+
+    /** The road taken of {@code branch}, or null: none yet, or one no longer in the book (taken out, or of another branch now). */
+    private static @Nullable Identifier taken(ServerBook book, PlayerProgress progress, Identifier branch) {
+        Identifier picked = progress.picked(branch);
+        BookData.QuestEntry road = picked == null ? null : book.quest(picked);
+        return road != null && road.rules().branch().filter(branch::equals).isPresent() ? picked : null;
+    }
+
+    private static void pick(ServerBook book, PlayerProgress progress, Identifier branch, Identifier quest) {
+        if (taken(book, progress, branch) == null) {
+            progress.unpick(branch);
+        }
+        progress.pick(branch, quest);
     }
 
     /** The name a since_open task's figure is kept under: in a team, each member's own (each has their own statistics). */
@@ -167,9 +187,9 @@ public final class Tracker {
             // a quest done this round stays open whatever became of what it requires since (a repeat's next round)
             boolean open = settled || quest.opens(before -> states.get(before) != null && states.get(before).status().done());
             // closed for good: another of its branch picked, or what it needs can no longer all be done
-            Identifier picked = rules.branch().map(progress::picked).orElse(null);
+            Identifier picked = rules.branch().map(branch -> taken(book, progress, branch)).orElse(null);
             if (settled && picked == null && rules.branch().isPresent()) {
-                progress.pick(rules.branch().get(), quest.id()); // a road walked before branches came is the road taken
+                pick(book, progress, rules.branch().get(), quest.id()); // a road walked before branches came is the road taken
                 picked = quest.id();
             }
             boolean closed = !settled && (picked != null && !picked.equals(quest.id()) || !quest.mayOpen(before -> states.get(before) != null
@@ -201,14 +221,13 @@ public final class Tracker {
                     value = task.measure(player);
                 }
                 // in a team every task reached is written down, so the others have it too (an advancement is one player's)
-                if (task.kept() || inTeam) {
-                    String key = key(quest.id(), task, index);
-                    int kept = progress.value(key);
-                    if (value >= goal && kept < goal) {
-                        progress.setValue(key, goal);
-                    }
-                    value = Math.max(value, kept);
+                // - and is read out of a team too: who leaves one keeps what the others' advancements did
+                String key = key(quest.id(), task, index);
+                int kept = progress.value(key);
+                if ((task.kept() || inTeam) && value >= goal && kept < goal) {
+                    progress.setValue(key, goal);
                 }
+                value = Math.max(value, kept);
                 value = Math.clamp(value, 0, goal);
                 values.add(value);
                 all &= value >= goal;
@@ -238,11 +257,12 @@ public final class Tracker {
                 status = Status.WAITING;
             } else if (open && all) {
                 status = !quest.hasRewards() || own.claimed(quest.id(), round) ? Status.CLAIMED : Status.COMPLETE;
-                if (repeat.isPresent() && !quest.hasRewards() && progress.againAt(quest.id()) == null) {
-                    progress.setAgainAt(quest.id(), repeat.get().next(server), repeat.get().onGameClock()); // nothing to claim: the wait starts
-                }
             } else {
                 status = open ? Status.OPEN : Status.LOCKED;
+            }
+            if (status == Status.CLAIMED && repeat.isPresent() && !quest.hasRewards() && progress.againAt(quest.id()) == null) {
+                // nothing to claim: the wait starts (one set done by a command too)
+                progress.setAgainAt(quest.id(), repeat.get().next(server), repeat.get().onGameClock());
             }
             if (status.done() && !progress.wasDone(quest.id())) {
                 progress.markDone(quest.id());
@@ -566,7 +586,7 @@ public final class Tracker {
             return false;
         }
         PlayerProgress progress = shared(player);
-        entry.rules().branch().ifPresent(branch -> progress.pick(branch, quest));
+        entry.rules().branch().ifPresent(branch -> pick(QuestData.book(player.level().getServer()), progress, branch, quest));
         if (entry.rules().timeLimit().isPresent() && progress.startedAt(quest) == null) {
             progress.start(quest, TimeLimit.now(server));
         }
@@ -793,7 +813,8 @@ public final class Tracker {
         PlayerProgress shared = shared(player);
         shared.force(quest);
         // a road set done is the road taken: the others of its branch close
-        QuestData.book(player.level().getServer()).quest(quest).rules().branch().ifPresent(branch -> shared.pick(branch, quest));
+        ServerBook book = QuestData.book(player.level().getServer());
+        book.quest(quest).rules().branch().ifPresent(branch -> pick(book, shared, branch, quest));
         look(player);
         return true;
     }

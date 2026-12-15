@@ -225,6 +225,11 @@ public final class PlayerProgress {
         this.branches.putIfAbsent(branch, quest);
     }
 
+    /** Forgets which quest of {@code branch} was picked: that one is no longer in the book. */
+    public void unpick(Identifier branch) {
+        this.branches.remove(branch);
+    }
+
     public boolean found(Identifier quest) {
         return this.found.contains(quest);
     }
@@ -246,6 +251,11 @@ public final class PlayerProgress {
 
         /** Whether a try at {@code quest} started at {@code startedAt} has run out of time. */
         boolean expired(Identifier quest, long startedAt);
+
+        /** Whether {@code quest} may be done again: only then is a later round further on (else a reset made it). */
+        default boolean repeats(Identifier quest) {
+            return true;
+        }
     }
 
     /**
@@ -256,7 +266,12 @@ public final class PlayerProgress {
      * on a clock that has run out, nothing. The figures since_open tasks count from become the joiner's own in the team.
      */
     public void takeIn(PlayerProgress other, UUID joiner, Joining rules) {
-        other.branches.forEach(this.branches::putIfAbsent); // (a branch the team picked stays the team's pick)
+        other.branches.forEach((branch, road) -> {
+            Identifier taken = this.branches.get(branch); // (a branch the team picked stays the team's pick, unless that road is gone from the book)
+            if (taken == null || !branch.equals(rules.branchOf(taken)) && branch.equals(rules.branchOf(road))) {
+                this.branches.put(branch, road);
+            }
+        });
         this.found.addAll(other.found);
         other.failures.forEach((quest, count) -> this.failures.merge(quest, count, Math::max));
         Set<Identifier> quests = new HashSet<>();
@@ -270,6 +285,14 @@ public final class PlayerProgress {
         for (Identifier quest : quests) {
             int theirs = other.round(quest);
             int ours = round(quest);
+            if (theirs != ours && !rules.repeats(quest)) {
+                // a round of a quest that is done once only says it was reset in a team: the same quest all the same,
+                // and whoever has had its reward has had it
+                if (other.claimed(quest, theirs)) {
+                    other.claimedRound.put(quest, ours);
+                }
+                theirs = ours;
+            }
             if (theirs < ours) {
                 continue;
             }
@@ -289,7 +312,7 @@ public final class PlayerProgress {
             }
             Identifier branch = rules.branchOf(quest);
             Identifier picked = branch == null ? null : this.branches.get(branch);
-            if (picked != null && !picked.equals(quest)) {
+            if (picked != null && !picked.equals(quest) && branch.equals(rules.branchOf(picked))) {
                 continue;
             }
             Long started = other.startedAt.get(quest);

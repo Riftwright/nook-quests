@@ -76,6 +76,24 @@ public final class ServerBook {
         return this.data;
     }
 
+    /** Whether {@code from} requires {@code to}, itself or through what it requires (or is it). */
+    public boolean leadsTo(Identifier from, Identifier to) {
+        Map<Identifier, BookData.QuestEntry> byId = new HashMap<>();
+        this.data.quests().forEach(quest -> byId.put(quest.id(), quest));
+        java.util.Deque<Identifier> look = new java.util.ArrayDeque<>(List.of(from));
+        Set<Identifier> seen = new java.util.HashSet<>();
+        while (!look.isEmpty()) {
+            Identifier at = look.pop();
+            if (at.equals(to)) {
+                return true;
+            }
+            if (seen.add(at) && byId.get(at) != null) {
+                look.addAll(byId.get(at).requires());
+            }
+        }
+        return false;
+    }
+
     /** Every quest, each after those it requires. */
     public Iterable<BookData.QuestEntry> inOrder() {
         return this.quests.values();
