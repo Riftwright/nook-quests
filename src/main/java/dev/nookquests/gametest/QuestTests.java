@@ -1230,10 +1230,10 @@ final class QuestTests {
             try {
                 EditLayer edits = EditLayer.at(folder);
                 com.google.gson.JsonObject back = com.google.gson.JsonParser.parseString("{\"chapter\": null}").getAsJsonObject();
-                same(helper, Optional.empty(), dev.nookquests.Editing.unreadable(edits, "quest", q("play/to_edit"), back),
+                same(helper, Optional.empty(), dev.nookquests.Editing.unreadable(helper.getLevel().getServer(), edits, "quest", q("play/to_edit"), back),
                         "a field set back to the file's own is the file's, not gone");
                 com.google.gson.JsonObject bad = com.google.gson.JsonParser.parseString("{\"tasks\": [{\"type\": \"nope\"}]}").getAsJsonObject();
-                check(helper, dev.nookquests.Editing.unreadable(edits, "quest", q("play/to_edit"), bad).isPresent(), "a task of no kind is not");
+                check(helper, dev.nookquests.Editing.unreadable(helper.getLevel().getServer(), edits, "quest", q("play/to_edit"), bad).isPresent(), "a task of no kind is not");
                 // one ask that writes more than the history holds (a move that sets a big chapter's quests) undoes whole
                 edits.beginGroup();
                 for (int i = 0; i < 130; i++) {
@@ -1444,6 +1444,220 @@ final class QuestTests {
             check(helper, dev.nookquests.client.StripLines.fold(List.of(), 2, wrap, String::length, 6).isEmpty(), "nothing: no lines");
         });
 
+        test("the_editor_saves_only_what_was_changed", helper -> {
+            java.util.function.Function<String, com.google.gson.JsonObject> json = text -> com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+            java.util.function.BiFunction<String, String, String> changes = (opened, now) ->
+                    dev.nookquests.client.EditChanges.of(json.apply(opened), json.apply(now), "ja_jp").toString();
+            String file = "{'chapter': 'a:b', 'tasks': [{'type': 'check'}]}";
+            same(helper, "{}", changes.apply(file, "{'chapter': 'a:b', 'tasks': [{'type': 'check'}], 'rewards': [], 'optional': false, 'hidden': false, 'shape': 'square', 'size': 1.0}"),
+                    "a tab looked at and a button pressed all the way round change nothing");
+            same(helper, "{\"optional\":true}", changes.apply(file, "{'chapter': 'a:b', 'tasks': [{'type': 'check'}], 'optional': true}"), "a field set");
+            same(helper, "{\"rewards\":[]}", changes.apply("{'rewards': [{'type': 'xp', 'points': 1}]}", "{'rewards': []}"), "the last reward taken out is a change");
+            same(helper, "{\"shape\":null}", changes.apply("{'shape': 'gear'}", "{}"), "a field taken out: the file's own again");
+            same(helper, "{\"texts\":{\"title\":{\"ja_jp\":\"x\"}}}", changes.apply("{}", "{'texts': {'title': {'ja_jp': 'x', 'en_us': 'y'}}}"),
+                    "of the texts, the language played in");
+        });
+
+        test("two_quests_joined_in_a_ring_are_told_apart", helper -> {
+            dev.nookquests.quest.ServerBook book = QuestData.book(helper.getLevel().getServer());
+            check(helper, book.leadsTo(q("first/read_page"), q("first/log")), "read_page comes after log");
+            check(helper, !book.leadsTo(q("first/log"), q("first/read_page")), "log does not come after read_page");
+            check(helper, book.leadsTo(q("first/log"), q("first/log")), "a quest is its own ring");
+            check(helper, !book.leadsTo(q("no/such_quest"), q("first/log")), "a quest not there leads nowhere");
+        });
+
+        // the editor's names and kinds of task (2026-12-14)
+        test("every_kind_of_task_the_form_makes_is_read", helper -> {
+            var ops = helper.getLevel().registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+            net.minecraft.locale.Language words = net.minecraft.locale.Language.getInstance();
+            for (var kind : dev.nookquests.client.TaskForms.values()) {
+                Identifier thing = kind.pick == null ? null : Identifier.parse(switch (kind.pick) {
+                    case ITEM, BLOCK -> "minecraft:stone";
+                    case LIVING, ENTITY -> "minecraft:zombie";
+                    case ADVANCEMENT -> "minecraft:story/mine_stone";
+                    case BIOME -> "minecraft:plains";
+                    case STRUCTURE -> "minecraft:mineshaft";
+                    case DIMENSION -> "minecraft:the_nether";
+                });
+                com.google.gson.JsonObject made = kind.make(thing);
+                var read = dev.nookquests.quest.Tasks.CODEC.parse(ops, made);
+                check(helper, read.isSuccess(), kind + " is read: " + made + " " + read.error());
+                same(helper, null, read.getOrThrow().missing(helper.getLevel().getServer()), kind + " can be done");
+                same(helper, kind, dev.nookquests.client.TaskForms.of(made), "and known again");
+                check(helper, !kind.offered || words.has("gui.nookquests.edit.add_task." + kind.name().toLowerCase(java.util.Locale.ROOT)), kind + " has its words");
+            }
+        });
+
+        test("the_form_changes_what_a_task_names_and_keeps_the_rest", helper -> {
+            java.util.function.Function<String, com.google.gson.JsonObject> json = text -> com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+            var task = json.apply("{'type': 'nookquests:use', 'block': '#minecraft:beds', 'state': {'lit': 'true'}, 'count': 3, 'id': 'a', 'biome': 'minecraft:plains'}");
+            var kind = dev.nookquests.client.TaskForms.of(task);
+            same(helper, dev.nookquests.client.TaskForms.USE_BLOCK, kind, "its kind, whatever else it holds");
+            kind.name(task, Identifier.parse("minecraft:furnace"));
+            same(helper, json.apply("{'type': 'nookquests:use', 'block': 'minecraft:furnace', 'count': 3, 'id': 'a', 'biome': 'minecraft:plains'}"), task, "another block, the rest kept");
+            same(helper, null, dev.nookquests.client.TaskForms.of(json.apply("{'type': 'location', 'biome': 'a:b', 'dimension': 'a:b'}")), "two places at once: the JSON's");
+            same(helper, null, dev.nookquests.client.TaskForms.of(json.apply("{'type': 'stat', 'stat': 'killed', 'of': ['a:b', 'a:c']}")), "two creatures: the JSON's");
+            same(helper, dev.nookquests.client.TaskForms.KILL, dev.nookquests.client.TaskForms.of(json.apply("{'type': 'stat', 'stat': 'killed', 'of': ['a:b']}")), "a list of one");
+        });
+
+        test("a_new_quest_is_given_a_name_no_other_has", helper -> {
+            java.util.Set<String> there = java.util.Set.of("quest_1", "a_few_logs");
+            same(helper, "quest_2", dev.nookquests.client.QuestNames.from("", there::contains), "no title yet");
+            same(helper, "quest_2", dev.nookquests.client.QuestNames.from("原木を集める", there::contains), "a title no file can be named by");
+            same(helper, "stone_age", dev.nookquests.client.QuestNames.from(" Stone Age! ", there::contains), "the title's own words");
+            same(helper, "a_few_logs_2", dev.nookquests.client.QuestNames.from("A few logs", there::contains), "taken: the next");
+            same(helper, "my-quest_1", dev.nookquests.client.QuestNames.fit("My-Quest 1/../"), "what is typed, as a file may be named");
+            var server = helper.getLevel().getServer();
+            check(helper, dev.nookquests.Editing.taken(server, "quest", q("play/to_edit")), "a quest in a file");
+            check(helper, !dev.nookquests.Editing.taken(server, "quest", q("play/no_such_quest")), "none there");
+        });
+
+        // the night of 2026-12-14
+        test("a_kept_file_another_program_has_open_is_written_all_the_same", helper -> {
+            try {
+                java.nio.file.Path file = java.nio.file.Files.createTempDirectory("nookquests_test").resolve("kept.json");
+                dev.nookquests.quest.KeptFile.write(file, "one");
+                try (var held = new java.io.FileInputStream(file.toFile())) { // (on Windows: no one may replace it meanwhile)
+                    dev.nookquests.quest.KeptFile.write(file, "two");
+                }
+                same(helper, "two", java.nio.file.Files.readString(file), "what was written last");
+                try (var left = java.nio.file.Files.list(file.getParent())) {
+                    same(helper, 1L, left.count(), "nothing left beside it");
+                }
+                java.nio.file.Files.delete(file);
+                java.nio.file.Files.delete(file.getParent());
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+
+        test("a_new_quest_is_put_on_no_other", helper -> {
+            var taken = List.of(new dev.nookquests.client.FreeSpot.Taken(1, 0, 1), new dev.nookquests.client.FreeSpot.Taken(3, 0, 2));
+            float[] free = dev.nookquests.client.FreeSpot.near(-2.1F, 0.1F, taken);
+            check(helper, free[0] == -2 && free[1] == 0, "a free place is taken as it is, on the half cells");
+            float[] beside = dev.nookquests.client.FreeSpot.near(1, 0, taken);
+            check(helper, Math.max(Math.abs(beside[0] - 1), Math.abs(beside[1])) == 1, "beside the quest there: " + beside[0] + ", " + beside[1]);
+            float[] big = dev.nookquests.client.FreeSpot.near(3, 0, taken);
+            check(helper, Math.max(Math.abs(big[0] - 3), Math.abs(big[1])) == 1.5F, "further from a big one: " + big[0] + ", " + big[1]);
+        });
+
+        test("the_settings_screen_shows_every_setting_once", helper -> {
+            java.util.Map<Object, Integer> shown = new java.util.IdentityHashMap<>();
+            net.minecraft.locale.Language words = net.minecraft.locale.Language.getInstance();
+            for (var group : dev.nookquests.client.settings.SettingsGroups.groups()) {
+                check(helper, words.has("nookquests.settings.group." + group.id()) && words.has("nookquests.settings.group." + group.id() + ".desc"), group.id() + " has its words");
+                for (var opt : group.opts()) {
+                    shown.merge(opt.value(), 1, Integer::sum);
+                    check(helper, words.has(opt.key()) && words.has(opt.key() + ".tooltip"), opt.key() + " has a name and an explanation");
+                }
+            }
+            List<Object> all = new java.util.ArrayList<>(dev.nookquests.client.ClientConfig.SPEC.getValues().valueMap().values());
+            all.addAll(dev.nookquests.ServerConfig.SPEC.getValues().valueMap().values());
+            same(helper, 17, all.size(), "the settings there are");
+            for (String wanted : List.of("editor book", "editor\u3000book", " editor \u3000 book")) {
+                check(helper, dev.nookquests.client.settings.SettingsGroups.finds("the book's editor", wanted), "found by \"" + wanted + "\"");
+            }
+            check(helper, !dev.nookquests.client.settings.SettingsGroups.finds("the book's editor", "editor\u3000team"), "every word is wanted");
+            all.forEach(value -> same(helper, 1, shown.getOrDefault(value, 0), "shown once"));
+        });
+
+        test("an_edit_keeps_an_enchanted_reward", helper -> {
+            MinecraftServer server = helper.getLevel().getServer();
+            java.nio.file.Path folder = server.getServerDirectory().resolve("nookquests_test_enchanted");
+            com.google.gson.JsonObject reward = com.google.gson.JsonParser.parseString("{\"rewards\": [{\"type\": \"item\", \"id\": \"minecraft:enchanted_book\","
+                    + " \"components\": {\"minecraft:stored_enchantments\": {\"minecraft:mending\": 1}}}]}").getAsJsonObject();
+            try {
+                EditLayer edits = EditLayer.at(folder);
+                edits.change("quest", q("play/to_edit"), reward);
+                List<dev.nookquests.quest.Reward> rewards = QuestData.bookWith(server, edits).quest(q("play/to_edit")).rewards();
+                same(helper, 1, rewards.size(), "the enchanted book is still a reward");
+                check(helper, rewards.get(0).icon().has(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS), "with its enchantment");
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            } finally {
+                clean(folder);
+            }
+        });
+
+        test("a_file_broken_by_hand_is_set_aside_not_written_over", helper -> {
+            java.nio.file.Path root = helper.getLevel().getServer().getServerDirectory();
+            java.nio.file.Path edits = root.resolve("nookquests_test_broken_edits");
+            java.nio.file.Path notes = root.resolve("nookquests_test_broken_notes");
+            java.nio.file.Path edit = edits.resolve("quest/nookquests_test/play/to_edit.json");
+            java.nio.file.Path note = notes.resolve("nookquests_test/play/timed.json");
+            try {
+                java.nio.file.Files.createDirectories(edit.getParent());
+                java.nio.file.Files.createDirectories(note.getParent());
+                java.nio.file.Files.writeString(edit, "{\"shape\": \"gear\" \"size\": 2}");
+                java.nio.file.Files.writeString(note, "{\"notes\": [{\"text\": \"first\" \"by\": \"x\"}]}");
+                EditLayer.at(edits).change("quest", q("play/to_edit"), com.google.gson.JsonParser.parseString("{\"pos\": [1, 2]}").getAsJsonObject());
+                check(helper, java.nio.file.Files.readString(edit.resolveSibling("to_edit.json.broken")).contains("gear"), "the edit's words are kept");
+                check(helper, java.nio.file.Files.readString(edit).contains("pos"), "and the new edit is written");
+                check(helper, QuestNotes.change(notes, "Tester", Network.Act.NOTE_ADD, q("play/timed"), "second"), "a note stuck");
+                check(helper, java.nio.file.Files.readString(note.resolveSibling("timed.json.broken")).contains("first"), "the notes' words are kept");
+                String longest = "a".repeat(QuestNotes.LONGEST + 50);
+                java.nio.file.Files.writeString(note, "{\"notes\": [{\"text\": \"first\", \"by\": \"x\", \"at\": \"y\", \"answer\": \"" + longest + "\"}]}");
+                QuestNotes.forget();
+                check(helper, QuestNotes.change(notes, "Tester", Network.Act.NOTE_DONE, q("play/timed"),
+                        QuestNotes.Note.named(0, QuestNotes.all(notes).get(q("play/timed")).get(0))), "a note with a long answer marked done");
+                check(helper, java.nio.file.Files.readString(note).contains(longest), "its answer still whole in the file");
+                check(helper, !java.nio.file.Files.exists(note.resolveSibling("timed.json.tmp")), "nothing left beside it");
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            } finally {
+                QuestNotes.forget();
+                clean(edits);
+                clean(notes);
+            }
+        });
+
+        withPlayer("who_leaves_a_team_keeps_what_anothers_advancement_did", (helper, player) -> {
+            ServerPlayer other = NookQuestsGameTests.join(helper);
+            try {
+                joinTeam(helper, player, other);
+                hold(player, Items.DIRT, 1);
+                same(helper, Status.COMPLETE, status(player, "first/hidden"), "one earns the advancement");
+                same(helper, Status.COMPLETE, status(other, "first/hidden"), "one's advancement is the team's");
+                check(helper, TeamTalk.ask(other, TeamTalk.LEAVE, "", Optional.empty()), "the other leaves");
+                same(helper, Status.COMPLETE, status(other, "first/hidden"), "and the quest stays done for them");
+                same(helper, 1, Tracker.claim(other, Optional.of(q("first/hidden"))), "its reward theirs to claim");
+            } finally {
+                NookQuestsGameTests.leave(other);
+            }
+        });
+
+        withPlayer("a_road_gone_from_the_book_does_not_close_the_others", (helper, player) -> {
+            Identifier fork = book(helper).quest(q("play/fork_left")).rules().branch().get();
+            Tracker.shared(player).pick(fork, q("play/a_road_no_more"));
+            same(helper, Status.WAITING, status(player, "play/fork_left"), "the fork is open again");
+            check(helper, Tracker.start(player, q("play/fork_left"), QuestData.generation()), "a road can be taken");
+            same(helper, Status.OPEN, status(player, "play/fork_left"), "and is walked");
+            same(helper, Status.CLOSED, status(player, "play/fork_right"), "the other closes");
+        });
+
+        withPlayer("a_round_made_by_a_reset_pays_no_one_twice", (helper, player) -> {
+            ServerPlayer other = NookQuestsGameTests.join(helper);
+            try {
+                for (ServerPlayer one : List.of(player, other)) {
+                    hold(one, Items.OAK_LOG, 1);
+                    same(helper, 1, Tracker.claim(one, Optional.of(q("first/log"))), "each has claimed it alone");
+                }
+                Tracker.shared(other).setRound(q("first/log"), 1); // as a reset in a team they were in leaves it
+                Tracker.progress(other).claim(q("first/log"), 1);
+                joinTeam(helper, player, other);
+                same(helper, Status.CLAIMED, status(player, "first/log"), "nothing for the team to claim again");
+                same(helper, Status.CLAIMED, status(other, "first/log"), "nor for the joiner");
+            } finally {
+                NookQuestsGameTests.leave(other);
+            }
+        });
+
+        withPlayer("a_repeating_quest_for_nothing_set_done_opens_again", (helper, player) -> {
+            check(helper, Tracker.complete(player, q("play/again_for_nothing")), "set done");
+            same(helper, Status.CLAIMED, status(player, "play/again_for_nothing"), "done, nothing to claim");
+            check(helper, state(player, "play/again_for_nothing").againIn() > 0, "and it opens again in a while");
+        });
+
         test("japanese_dashes_stay_on_one_line", helper -> {
             String wrapped = CjkLines.wrap("ああ――いい", 3, String::length);
             for (String line : wrapped.split("\n")) {
@@ -1454,5 +1668,21 @@ final class QuestTests {
                 check(helper, !line.startsWith("—"), "nor with a Chinese dash: " + em.replace("\n", " | "));
             }
         });
+    }
+
+    /** {@code player} makes a team, and {@code other} joins it. */
+    private static void joinTeam(GameTestHelper helper, ServerPlayer player, ServerPlayer other) {
+        check(helper, TeamTalk.ask(player, TeamTalk.CREATE, "", Optional.empty()), "a team made");
+        java.util.UUID team = Teams.of(helper.getLevel().getServer()).teamOf(player.getUUID()).id();
+        check(helper, TeamTalk.ask(player, TeamTalk.INVITE, other.getGameProfile().name(), Optional.empty()), "the other invited");
+        check(helper, TeamTalk.ask(other, TeamTalk.ACCEPT, "", Optional.of(team)), "and joins");
+    }
+
+    private static void clean(java.nio.file.Path folder) {
+        try (var files = java.nio.file.Files.walk(folder)) {
+            files.sorted(java.util.Comparator.reverseOrder()).forEach(file -> file.toFile().delete());
+        } catch (java.io.IOException e) {
+            // nothing to clean
+        }
     }
 }

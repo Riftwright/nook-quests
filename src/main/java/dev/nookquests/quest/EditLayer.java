@@ -21,7 +21,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.DynamicOps;
 
 import dev.nookquests.NookQuests;
 import net.minecraft.resources.Identifier;
@@ -142,10 +142,11 @@ public final class EditLayer {
     /**
      * Lays the edits of {@code kind} over {@code read} (what the files gave, decoded) and {@code raw} (the same files as
      * written). An edit that cannot be read with what it changes keeps the thing as its file has it, with a line in
-     * {@code remarks}.
+     * {@code remarks}. {@code ops} knows the server's registries, as the files' own reader does: an enchanted reward is
+     * not read without them.
      */
     public <T> Map<Identifier, T> apply(String kind, Map<Identifier, T> read, Map<Identifier, JsonObject> raw, Codec<T> codec,
-            Consumer<String> remarks) {
+            DynamicOps<JsonElement> ops, Consumer<String> remarks) {
         Map<Identifier, T> out = new HashMap<>(read);
         for (Map.Entry<Identifier, JsonObject> entry : edits(kind).entrySet()) {
             Identifier id = entry.getKey();
@@ -159,7 +160,7 @@ public final class EditLayer {
                 continue; // (read, but not as JSON the layer has: left as it is)
             }
             JsonObject merged = merged(base, edit);
-            DataResult<T> decoded = codec.parse(JsonOps.INSTANCE, merged);
+            DataResult<T> decoded = codec.parse(ops, merged);
             if (decoded.isSuccess()) {
                 out.put(id, decoded.getOrThrow());
             } else {
@@ -270,12 +271,14 @@ public final class EditLayer {
             throw new IOException("Not a place for an edit: " + id);
         }
         Map<Identifier, JsonObject> ofKind = this.edits.computeIfAbsent(kind, k -> new TreeMap<>());
+        if (!ofKind.containsKey(id)) {
+            KeptFile.setAside(file); // (a file there that gave no edit: it could not be read)
+        }
         if (edit == null) {
             Files.deleteIfExists(file);
             ofKind.remove(id);
         } else {
-            Files.createDirectories(file.getParent());
-            Files.writeString(file, GSON.toJson(edit) + "\n", StandardCharsets.UTF_8);
+            KeptFile.write(file, GSON.toJson(edit) + "\n");
             ofKind.put(id, edit.deepCopy());
         }
     }

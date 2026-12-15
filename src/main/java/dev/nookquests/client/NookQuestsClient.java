@@ -3,6 +3,7 @@ package dev.nookquests.client;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.nookquests.NookQuests;
+import dev.nookquests.client.settings.QuestSettingsScreen;
 import dev.nookquests.net.Network;
 import dev.nookquests.quest.Things;
 import net.minecraft.client.KeyMapping;
@@ -21,7 +22,6 @@ import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -35,7 +35,7 @@ public final class NookQuestsClient {
 
     public NookQuestsClient(ModContainer container, IEventBus modEventBus) {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        container.registerExtensionPoint(IConfigScreenFactory.class, QuestSettingsScreen::new);
         Network.bookShown = ClientQuests::bookArrived;
         Network.stateShown = ClientQuests::stateArrived;
         Network.teamShown = ClientQuests::teamArrived;

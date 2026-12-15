@@ -52,6 +52,59 @@ public final class Editing {
      * every quest and link of it is first set where it stands: one placed among laid-out ones would push them down.
      */
     public static final int MOVE = 6;
+    /** A new quest {@code id}, whole in {@code json} with its {@code pos}: refused where there is one of that name, shown in the book or not. */
+    public static final int CREATE = 7;
+
+    /** What the editor's form chooses from that only the server knows whole: its advancements (those with a display), its structures. */
+    public static void names(ServerPlayer player, boolean structures) {
+        if (!mayEdit(player)) {
+            return;
+        }
+        MinecraftServer server = player.level().getServer();
+        List<Network.Unused> names = new ArrayList<>();
+        if (structures) {
+            for (Identifier id : server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).keySet()) {
+                names.add(new Network.Unused(id, new dev.nookquests.quest.Things(id, false).structureName(),
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FILLED_MAP)));
+            }
+        } else {
+            for (net.minecraft.advancements.AdvancementHolder holder : server.getAdvancements().getAllAdvancements()) {
+                holder.value().display().ifPresent(display -> names.add(new Network.Unused(holder.id(), display.title(), display.icon().create())));
+            }
+        }
+        names.sort(java.util.Comparator.comparing(entry -> entry.id().toString()));
+        Network.send(player, new Network.UnusedList(List.copyOf(names)));
+    }
+
+    /** Whether a thing of that name is there already: in a file, or in an edit (one taken out of the book too). */
+    public static boolean taken(MinecraftServer server, String kind, Identifier id) {
+        return QuestData.file(kind, id) != null || EditLayer.of(server).edit(kind, id) != null;
+    }
+
+    /** The quests and links on {@code chapter}'s map: kind, id, x, y each. */
+    private static List<Object[]> standing(ServerBook book, Identifier chapter) {
+        List<Object[]> here = new ArrayList<>();
+        for (BookData.QuestEntry quest : book.data().quests()) {
+            if (quest.chapter().equals(chapter)) {
+                here.add(new Object[] {"quest", quest.id(), quest.x(), quest.y()});
+            }
+        }
+        for (BookData.LinkEntry link : book.data().links()) {
+            if (link.chapter().equals(chapter)) {
+                here.add(new Object[] {"link", link.id(), link.x(), link.y()});
+            }
+        }
+        return here;
+    }
+
+    private static JsonObject at(float x, float y) {
+        JsonArray pos = new JsonArray();
+        pos.add(x);
+        pos.add(y);
+        JsonObject changes = new JsonObject();
+        changes.add("pos", pos);
+        return changes;
+    }
 
     /**
      * Sends {@code player} the advancements no quest of the book uses: those with a display (the game shows them), not
@@ -156,17 +209,7 @@ public final class Editing {
                     if (chapter == null) {
                         return false;
                     }
-                    List<Object[]> here = new ArrayList<>(); // kind, id, x, y
-                    for (BookData.QuestEntry quest : book.data().quests()) {
-                        if (quest.chapter().equals(chapter)) {
-                            here.add(new Object[] {"quest", quest.id(), quest.x(), quest.y()});
-                        }
-                    }
-                    for (BookData.LinkEntry link : book.data().links()) {
-                        if (link.chapter().equals(chapter)) {
-                            here.add(new Object[] {"link", link.id(), link.x(), link.y()});
-                        }
-                    }
+                    List<Object[]> here = standing(book, chapter);
                     boolean laidOut = here.stream().anyMatch(one -> {
                         JsonObject written = QuestData.written(server, (String) one[0], (Identifier) one[1]);
                         return written == null || !written.has("pos");
@@ -175,12 +218,28 @@ public final class Editing {
                         boolean moved = one[0].equals(kind) && one[1].equals(id);
                         JsonObject written = QuestData.written(server, (String) one[0], (Identifier) one[1]);
                         if (moved || laidOut && (written == null || !written.has("pos"))) {
-                            JsonArray pos = new JsonArray();
-                            pos.add(moved ? to.get("x").getAsFloat() : (float) one[2]);
-                            pos.add(moved ? to.get("y").getAsFloat() : (float) one[3]);
-                            JsonObject changes = new JsonObject();
-                            changes.add("pos", pos);
-                            change(player, edits, (String) one[0], (Identifier) one[1], changes);
+                            change(player, edits, (String) one[0], (Identifier) one[1], moved ? at(to.get("x").getAsFloat(), to.get("y").getAsFloat())
+                                    : at((float) one[2], (float) one[3]));
+                        }
+                    }
+                }
+                case CREATE -> {
+                    if (!kind.equals("quest") || !(JsonParser.parseString(json) instanceof JsonObject quest) || !quest.has("chapter")) {
+                        return false;
+                    }
+                    if (taken(server, kind, id)) {
+                        Network.tell(player, Network.Said.EDITOR, Component.translatable("nookquests.edit.taken", id.toString()));
+                        return false;
+                    }
+                    Identifier chapter = Identifier.tryParse(quest.get("chapter").getAsString());
+                    if (chapter == null || !change(player, edits, kind, id, quest)) {
+                        return false;
+                    }
+                    // in a chapter laid out by the mod, the others are set where they stand, as a move does
+                    for (Object[] one : standing(QuestData.book(server), chapter)) {
+                        JsonObject written = QuestData.written(server, (String) one[0], (Identifier) one[1]);
+                        if (written == null || !written.has("pos")) {
+                            change(player, edits, (String) one[0], (Identifier) one[1], at((float) one[2], (float) one[3]));
                         }
                     }
                 }
@@ -193,6 +252,12 @@ public final class Editing {
                     JsonArray requires = quest.get("requires") instanceof JsonArray list ? list.deepCopy() : new JsonArray();
                     JsonPrimitive named = new JsonPrimitive(before.toString());
                     if (!requires.remove(named)) {
+                        ServerBook book = QuestData.book(server);
+                        if (book.leadsTo(before, id)) {
+                            // the two would wait on each other, and the book leaves such quests out: they would be gone from the map
+                            Network.tell(player, Network.Said.EDITOR, Component.translatable("nookquests.edit.ring", title(book, before), title(book, id)));
+                            return false;
+                        }
                         requires.add(named);
                     }
                     JsonObject changes = new JsonObject();
@@ -232,15 +297,20 @@ public final class Editing {
         }
         QuestData.edited();
         Tracker.resendBook(server);
-        if (action == CHANGE || action == RESTORE) {
+        if (action == CHANGE || action == RESTORE || action == CREATE) {
             open(player, kind, id);
         }
         return true;
     }
 
+    private static Component title(ServerBook book, Identifier quest) {
+        return book.data().quests().stream().filter(one -> one.id().equals(quest)).findFirst().map(BookData.QuestEntry::title)
+                .orElse(Component.literal(quest.toString()));
+    }
+
     /** Writes {@code changes} into the edit of a thing, if the thing can still be read with them; else tells the player why. */
     private static boolean change(ServerPlayer player, EditLayer edits, String kind, Identifier id, JsonObject changes) throws IOException {
-        Optional<String> why = unreadable(edits, kind, id, changes);
+        Optional<String> why = unreadable(player.level().getServer(), edits, kind, id, changes);
         if (why.isPresent()) {
             Network.tell(player, Network.Said.EDITOR, Component.translatable("nookquests.edit.unreadable", why.get()));
             return false;
@@ -253,12 +323,12 @@ public final class Editing {
      * Why a thing could not be read with {@code changes} made to its edit, read as it will be saved: the edit with them
      * (a field set to null back to the file's own) laid over the file. Empty if it can.
      */
-    public static Optional<String> unreadable(EditLayer edits, String kind, Identifier id, JsonObject changes) {
+    public static Optional<String> unreadable(MinecraftServer server, EditLayer edits, String kind, Identifier id, JsonObject changes) {
         Codec<?> codec = codec(kind);
         if (codec == null) {
             return Optional.of("no such kind of thing: " + kind);
         }
         JsonObject after = EditLayer.merged(QuestData.file(kind, id), EditLayer.applied(edits.edit(kind, id), changes));
-        return codec.parse(JsonOps.INSTANCE, after).error().map(DataResult.Error::message);
+        return codec.parse(server.registryAccess().createSerializationContext(JsonOps.INSTANCE), after).error().map(DataResult.Error::message);
     }
 }

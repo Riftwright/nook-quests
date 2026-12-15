@@ -203,6 +203,7 @@ QUESTS = {
     # the review of 2026-12-03: a repeating quest required; a fork in a team; a statistic counted into a team; at once in a team
     "play/before_again": {"title": "Done again and again", "repeat": {"after": "1h"}, "tasks": [{"type": "check"}],
                           "rewards": [{"type": "xp", "points": 1}]},
+    "play/again_for_nothing": {"title": "Done again, for nothing", "repeat": {"after": "1h"}, "tasks": [{"type": "check"}]},
     "play/after_again": {"title": "After the one done again", "requires": ["play/before_again"], "tasks": [{"type": "check"}],
                          "rewards": [{"type": "xp", "points": 1}]},
     "play/beyond_again": {"title": "Beyond that", "requires": ["play/after_again"], "tasks": [{"type": "check"}]},

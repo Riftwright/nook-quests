@@ -7,6 +7,7 @@
   0 a tick in a green disc (9x9: a quest done), 1 a mark in a brass disc (9x9: a reward waiting), 2 a padlock (9x9: not
   open yet), 3 an empty box and 4 a ticked one (10x10: a task), 5 a book (16x16: the inventory button), 6 a cross (9x9:
   close).
+- textures/gui/glow.png: 64x64, a soft round light, tinted where it is drawn: the settings screen's bulbs.
 
 Original pixel art. Run from the repo root:  python tools/textures/gen_gui.py
 """
@@ -175,10 +176,23 @@ def icons():
     return img
 
 
+def glow():
+    """textures/gui/glow.png: a soft round light, white, 64x64 (tinted where it is drawn): the settings screen's bulbs."""
+    size = 64
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    for y in range(size):
+        for x in range(size):
+            r = (((x + 0.5) / size * 2 - 1) ** 2 + ((y + 0.5) / size * 2 - 1) ** 2) ** 0.5
+            if r < 1:
+                img.putpixel((x, y), (255, 255, 255, round(255 * (1 - r) ** 2.2)))
+    return img
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     steel().save(OUT / "steel.png")
     icons().save(OUT / "icons.png")
+    glow().save(OUT / "glow.png")
     print("wrote the quest book's steel and its signs")
 
 

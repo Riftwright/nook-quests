@@ -1,5 +1,6 @@
 package dev.nookquests.client;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import dev.nookquests.quest.BookData;
@@ -22,27 +23,57 @@ final class QuestToast implements Toast {
     /** How wide a toast may grow for words longer than the game's toasts hold (a language's longer words, a long title). */
     private static final int WIDEST = 240;
 
+    /** The token of the toast of quests done: one at a time, on which those done while it shows (or waits) are added. */
+    static final Object DONE = new Object();
+
     private final ItemStack icon;
-    private final Component heading;
-    private final Component line;
+    private Component heading;
+    private Component line;
+    private final Object token;
+    /** The quests done it tells of; empty on the other toasts. */
+    private final List<BookData.QuestEntry> quests = new ArrayList<>();
+    private boolean changed;
+    private long changedAt;
     private Toast.Visibility wanted = Toast.Visibility.HIDE;
 
     private QuestToast(ItemStack icon, Component heading, Component line) {
+        this(icon, heading, line, NO_TOKEN);
+    }
+
+    private QuestToast(ItemStack icon, Component heading, Component line, Object token) {
+        this.token = token;
         this.icon = icon;
         this.heading = heading;
         this.line = line;
     }
 
     static QuestToast done(List<BookData.QuestEntry> quests) {
-        BookData.QuestEntry first = quests.get(0);
-        if (quests.size() == 1) {
-            return new QuestToast(first.icon(), Component.translatable("toast.nookquests.done"), first.title());
+        QuestToast toast = new QuestToast(quests.get(0).icon(), Component.empty(), Component.empty(), DONE);
+        toast.add(quests);
+        return toast;
+    }
+
+    /** Tells of {@code more} too, and stays up as long again: quests done one after another make one toast, not a column. */
+    void add(List<BookData.QuestEntry> more) {
+        more.stream().filter(quest -> this.quests.stream().noneMatch(told -> told.id().equals(quest.id()))).forEach(this.quests::add);
+        Component names = this.quests.get(0).title();
+        for (int i = 1; i < this.quests.size(); i++) {
+            names = Component.translatable("nookquests.list.join", names, this.quests.get(i).title());
         }
-        Component names = first.title();
-        for (int i = 1; i < quests.size(); i++) {
-            names = Component.translatable("nookquests.list.join", names, quests.get(i).title());
-        }
-        return new QuestToast(first.icon(), Component.translatable("toast.nookquests.done.many", quests.size()), names);
+        this.heading = this.quests.size() == 1 ? Component.translatable("toast.nookquests.done")
+                : Component.translatable("toast.nookquests.done.many", this.quests.size());
+        this.line = names;
+        this.changed = true;
+    }
+
+    /** The quests done this toast tells of (none: it tells of something else). */
+    List<BookData.QuestEntry> quests() {
+        return this.quests;
+    }
+
+    @Override
+    public Object getToken() {
+        return this.token;
     }
 
     /** A quest found where it appears: it is in the book now. */
@@ -80,7 +111,11 @@ final class QuestToast implements Toast {
 
     @Override
     public void update(ToastManager manager, long fullyVisibleForMs) {
-        this.wanted = fullyVisibleForMs >= SHOWN_MS * manager.getNotificationDisplayTimeMultiplier() ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
+        if (this.changed) {
+            this.changed = false;
+            this.changedAt = fullyVisibleForMs;
+        }
+        this.wanted = fullyVisibleForMs - this.changedAt >= SHOWN_MS * manager.getNotificationDisplayTimeMultiplier() ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
     }
 
     @Override
