@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1 for Minecraft 26.3
+
+For Minecraft 26.3 on NeoForge 26.3.0.76 or later. 1.4.0 and 1.4.1 work together, one on the
+server and the other on a client. Quest files, saves and settings are read as before.
+- Fixed: the search box of the book never showed its hint of what it looks through ("Name, task or reward"). It shows
+  until something is typed. The same in the editor: the search over a list, and the name of a new quest.
+- The editor's search over the advancements no quest uses says that it looks through their names and IDs.
+
 ## 1.4.0 for Minecraft 26.3
 
 For Minecraft 26.3 on NeoForge 26.3.0.76 or later. Needs the same version on the server and on the clients: the

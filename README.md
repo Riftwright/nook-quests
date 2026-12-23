@@ -72,4 +72,4 @@ expected: it is a one-person project.
 
 ## License
 
-MIT. Made with AI under the author's direction: the code and textures by Claude (Anthropic).
+MIT. Made with the help of AI, under the author's direction.

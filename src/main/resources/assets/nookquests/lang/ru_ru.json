@@ -224,6 +224,7 @@
   "gui.nookquests.notes.answer": "Ответ: %s",
   "gui.nookquests.notes.count": "Заметок: %s",
   "gui.nookquests.edit.unused": "Неиспользованные достижения",
+  "gui.nookquests.edit.unused.hint": "Название или ID",
   "gui.nookquests.edit.unused.asking": "Запрос к серверу...",
   "gui.nookquests.edit.unused.none": "Достижений без заданий не осталось.",
   "gui.nookquests.edit.unused.about": "Щелчок создаёт задание в этой главе, там, где открыта карта.",

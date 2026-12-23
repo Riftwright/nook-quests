@@ -224,6 +224,7 @@
   "gui.nookquests.notes.answer": "답변: %s",
   "gui.nookquests.notes.count": "메모: %s장",
   "gui.nookquests.edit.unused": "사용되지 않은 발전 과제",
+  "gui.nookquests.edit.unused.hint": "이름 또는 ID",
   "gui.nookquests.edit.unused.asking": "서버에 묻는 중...",
   "gui.nookquests.edit.unused.none": "퀘스트가 없는 발전 과제가 없습니다.",
   "gui.nookquests.edit.unused.about": "클릭하면 이 장의 보고 있는 곳에 퀘스트가 생깁니다.",

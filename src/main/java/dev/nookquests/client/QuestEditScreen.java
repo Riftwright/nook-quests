@@ -620,7 +620,7 @@ final class QuestEditScreen extends Screen {
     }
 
     private void picker(int x, int y) {
-        this.search = new EditBox(this.font, x, y, this.pw - 16, 16, Component.translatable("gui.nookquests.edit.search"));
+        this.search = new HintBox(this.font, x, y, this.pw - 16, 16, Component.translatable("gui.nookquests.edit.search"));
         this.search.setHint(Component.translatable("gui.nookquests.edit.search"));
         this.search.setResponder(text -> this.pickScroll = 0);
         this.addRenderableWidget(this.search);

@@ -224,6 +224,7 @@
   "gui.nookquests.notes.answer": "返事：%s",
   "gui.nookquests.notes.count": "付箋：%s枚",
   "gui.nookquests.edit.unused": "使われていない進捗",
+  "gui.nookquests.edit.unused.hint": "名前・ID",
   "gui.nookquests.edit.unused.asking": "サーバーに問い合わせています…",
   "gui.nookquests.edit.unused.none": "クエストのない進捗はありません。",
   "gui.nookquests.edit.unused.about": "クリックすると、この章の見ている場所にクエストができます。",
