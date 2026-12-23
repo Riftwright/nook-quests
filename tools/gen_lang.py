@@ -440,6 +440,7 @@ TEXTS = {
     # the editor's extras
     "gui.nookquests.edit.unused": ["Unused advancements", "使われていない進捗", "未使用的进度", "未使用的進度", "사용되지 않은 발전 과제", "Progresos sin usar",
                                    "Неиспользованные достижения", "Progressos sem uso"],
+    "gui.nookquests.edit.unused.hint": ["Name or ID", "名前・ID", "名称或 ID", "名稱或 ID", "이름 또는 ID", "Nombre o ID", "Название или ID", "Nome ou ID"],
     "gui.nookquests.edit.unused.asking": ["Asking the server...", "サーバーに問い合わせています…", "正在询问服务器…", "正在詢問伺服器…", "서버에 묻는 중...",
                                           "Preguntando al servidor...", "Запрос к серверу...", "Perguntando ao servidor..."],
     "gui.nookquests.edit.unused.none": ["No advancement left without a quest.", "クエストのない進捗はありません。", "没有未被任务使用的进度。",

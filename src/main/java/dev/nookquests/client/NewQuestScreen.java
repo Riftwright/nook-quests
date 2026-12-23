@@ -53,10 +53,10 @@ final class NewQuestScreen extends Screen {
         this.py = (this.height - H) / 2;
         int bx = this.px + 86;
         int bw = this.pw - 94;
-        EditBox titleBox = new EditBox(this.font, bx, this.py + 24, bw, 16, Component.translatable("gui.nookquests.edit.title"));
+        EditBox titleBox = new HintBox(this.font, bx, this.py + 24, bw, 16, Component.translatable("gui.nookquests.edit.title"));
         titleBox.setMaxLength(200);
         titleBox.setValue(this.title);
-        titleBox.setHint(this.getTitle().copy().withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        titleBox.setHint(this.getTitle());
         titleBox.setResponder(value -> {
             this.title = value;
             if (!this.named) {

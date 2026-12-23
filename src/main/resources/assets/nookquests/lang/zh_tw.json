@@ -224,6 +224,7 @@
   "gui.nookquests.notes.answer": "回覆：%s",
   "gui.nookquests.notes.count": "便籤：%s 張",
   "gui.nookquests.edit.unused": "未使用的進度",
+  "gui.nookquests.edit.unused.hint": "名稱或 ID",
   "gui.nookquests.edit.unused.asking": "正在詢問伺服器…",
   "gui.nookquests.edit.unused.none": "沒有未被任務使用的進度。",
   "gui.nookquests.edit.unused.about": "點擊即可在本章目前位置建立對應任務。",

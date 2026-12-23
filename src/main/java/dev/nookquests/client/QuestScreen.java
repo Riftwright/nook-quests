@@ -202,16 +202,15 @@ public final class QuestScreen extends Screen {
     @Override
     protected void init() {
         String typed = this.teamName == null ? "" : this.teamName.getValue();
-        this.teamName = new EditBox(this.font, 0, 0, 100, 14, Component.translatable("gui.nookquests.team.invite_hint"));
+        this.teamName = new HintBox(this.font, 0, 0, 100, 14, Component.translatable("gui.nookquests.team.invite_hint"));
         this.teamName.setMaxLength(16);
         this.teamName.setHint(Component.translatable("gui.nookquests.team.invite_hint"));
         this.teamName.setValue(typed);
         this.teamName.setVisible(false);
         this.addWidget(this.teamName);
         String sought = this.findBox == null ? "" : this.findBox.getValue();
-        this.findBox = new EditBox(this.font, 0, 0, 100, 14, Component.translatable("gui.nookquests.search.hint"));
+        this.findBox = new HintBox(this.font, 0, 0, 100, 14, Component.translatable("gui.nookquests.search.hint"));
         this.findBox.setMaxLength(64);
-        this.findBox.setHint(Component.translatable("gui.nookquests.search.hint"));
         this.findBox.setValue(sought);
         this.findBox.setVisible(false);
         this.addWidget(this.findBox);
@@ -768,8 +767,9 @@ public final class QuestScreen extends Screen {
         return y + 28;
     }
 
-    /** The search box at the top of a panel, {@code y}; returns where what is under it starts. */
-    private int findBoxAt(int left, int y, int inner) {
+    /** The search box at the top of a panel, {@code y}, saying what it looks through; returns where what is under it starts. */
+    private int findBoxAt(int left, int y, int inner, String hint) {
+        this.findBox.setHint(Component.translatable(hint));
         this.findBox.setX(left);
         this.findBox.setY(y);
         this.findBox.setWidth(Math.min(200, inner));
@@ -811,7 +811,7 @@ public final class QuestScreen extends Screen {
         int left = x + 10;
         int inner = this.mapW - 20;
         int cy = this.panelHead(g, Component.translatable("gui.nookquests.search"), x, y, this.mapW, mouseX, mouseY);
-        cy = this.findBoxAt(left, cy, inner);
+        cy = this.findBoxAt(left, cy, inner, "gui.nookquests.search.hint");
         String query = this.findBox.getValue().strip().toLowerCase(java.util.Locale.ROOT);
         if (!query.equals(this.foundFor) || this.foundVersion != ClientQuests.version()) {
             this.foundFor = query;
@@ -870,7 +870,7 @@ public final class QuestScreen extends Screen {
         int left = x + 10;
         int inner = this.mapW - 20;
         int cy = this.panelHead(g, Component.translatable("gui.nookquests.edit.unused"), x, y, this.mapW, mouseX, mouseY);
-        cy = this.findBoxAt(left, cy, inner);
+        cy = this.findBoxAt(left, cy, inner, "gui.nookquests.edit.unused.hint");
         List<Network.Unused> unused = ClientQuests.unused();
         if (unused == null) {
             this.wrapped(g, Component.translatable("gui.nookquests.edit.unused.asking"), left, cy, inner, Look.DIM);

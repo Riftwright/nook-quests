@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.1 for Minecraft 26.4
+
+For Minecraft 26.4 and 26.4.1 on NeoForge 26.4.0.16-beta or later (`nookquests-1.4.1.jar`). The same as 1.4.1 for
+26.3, and a Release from this version on (NeoForge's own 26.4 is still a beta). 1.4.0 and 1.4.1 work together, one on the server and
+the other on a client. Quest files, saves and settings are read as before.
+- Fixed: the search box of the book never showed its hint of what it looks through ("Name, task or reward"). It shows
+  until something is typed. The same in the editor: the search over a list, and the name of a new quest.
+- The editor's search over the advancements no quest uses says that it looks through their names and IDs.
+
 ## 1.4.0 for Minecraft 26.4 (beta)
 
 For Minecraft 26.4 on NeoForge 26.4.0.16-beta or later (`nookquests-1.4.0.jar`). A beta because NeoForge's 26.4 is. The

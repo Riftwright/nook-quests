@@ -224,6 +224,7 @@
   "gui.nookquests.notes.answer": "Answer: %s",
   "gui.nookquests.notes.count": "Notes: %s",
   "gui.nookquests.edit.unused": "Unused advancements",
+  "gui.nookquests.edit.unused.hint": "Name or ID",
   "gui.nookquests.edit.unused.asking": "Asking the server...",
   "gui.nookquests.edit.unused.none": "No advancement left without a quest.",
   "gui.nookquests.edit.unused.about": "A click makes a quest of it in this chapter, where the map is looked at.",

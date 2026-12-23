@@ -224,6 +224,7 @@
   "gui.nookquests.notes.answer": "Respuesta: %s",
   "gui.nookquests.notes.count": "Notas: %s",
   "gui.nookquests.edit.unused": "Progresos sin usar",
+  "gui.nookquests.edit.unused.hint": "Nombre o ID",
   "gui.nookquests.edit.unused.asking": "Preguntando al servidor...",
   "gui.nookquests.edit.unused.none": "No queda ningún progreso sin misión.",
   "gui.nookquests.edit.unused.about": "Un clic crea una misión con él en este capítulo, donde miras el mapa.",
